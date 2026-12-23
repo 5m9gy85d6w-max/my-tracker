@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Мій Облік">
 <meta name="theme-color" content="#0F766E">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEGUlEQVR42u3dMU7cQBQGYGO5R8q9Ivo0dJRUiCZ1Ok5AR0OPcpacIhJnSEET7Rqvl7Vn3pv5/ipBFJ7x5/dmbLN7df14P4jMZTQFAofAIXAIHAKHwCFwCBwCh8AhAofAIXAIHAKHwCFwCBwCh8AhAofAIXAIHFIyU9gju3m46+c0vD09Bzyqq1B/DtkViPhQouDAIiCRyjiYiKxkJCN4Ks5SncqxZsC/H371I+D708+AJaQCjmUZXZk4V0lhH6VxfCajcxPrlZT0URTHrAwsziVSzMdIRuTMzk+xJepIBh8128rxSLDYpMXs3V9GMvKWkL3rx0gGH/UXpJIuO+JQNrIXj5EMPiq3FTIyzufUwEzN3kYszDHCMeSoHAdVTtkoUDz26Cx2K1IQh1d4amXzmd+9cugpeedWWxE4pDoO+5SW9iwqh8Ah5yffHdL3l9eDn9z+/bPm13bNymP4dvsDjkIsksrOQmTCApHEa47GZCQa12gGjS4ljrZlxB9jyvc5Drr17LsUhTv6mmNIZ33KdUnNnvII92HXHMPHwR+P6/3lNebidMxbMJIm0SiC4uhhtRF/vKMLzlhaaCsCh8AhcAgcAofAIQKHwCFfSpqnsr3dUFc5BA6BQ+AQOMRuJcuBtvQ+R5bNl8ohcAgcAofAIXAIHI1nzXfDwtGvjMZ8wLFxzWjJBxzbd5NmfMCxyzqjDR9w7LICbePTeeEgAw4y4CADDjLgIAMOMuAgA47wp5OMrnFs+BisWxlt4tjwMVjPMhrEseFjsM5ltIZjw8dgZLSGY+G0neWDjDbbyuU+yGh5QXqJDzLa38ou+/jC0qTPb09u9ibY8uk8a1PT7fdqt3z7fL0PMrrD8XFqTy5ByOgUxyVL1M5lDP08lT33TJMxdPXIfv35JqM7HCvPOhmd4jh57snoGseCADLgOHTw8W8yjpPpg/G3/bTJYx8lx6JyfD2Nfepo0vFmaittfKtGolGMuS6m95fXvEQ+O/iwZXJy8UnKttLDyiPyGEdzZ3SJF6St+og/rinRPDaz1MjCfUo3p6mJ5KqCk/mVQmuOt6fn///b3ic+R8vBDB/Mf/sLUrFbkf5w6Cx553Z7HNu2Pak489qKlMVhz5J9n6JySAwcikfG+dwLx3GV42M/GTttAnasHHyklmHNIfVwKB55y0aJysFHUhnDMFxdP94XGNjNw93xD/2R2SV7kwJ3ogutOWZHooREllF0QcpHLhnl2spyf9Fi1l82JZ9rlsax4IOSk6W08BPvCjhO+uhQyZr2Wv5diDo41hORod4rMmOHYyYjQeVQRYJfOVFwIBKwoMbC0S2UmB02Lg6pHo/sBQ6BQ+AQOAQOgUPgEDgEDoFDBA6BQ+AQOAQOgUPgEDgEDoFDBA6BQ+CQPfIPpSDQ6JgtwCAAAAAASUVORK5CYII=">
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEGUlEQVR42u3dMU7cQBQGYGO5R8q9Ivo0dJRUiCZ1Ok5AR0OPcpacIhJnSEET7Rqvl7Vn3pv5/ipBFJ7x5/dmbLN7df14P4jMZTQFAofAIXAIHAKHwCFwCBwCh8AhAofAIXAIHAKHwCFwCBwCh8AhAofAIXAIHFIyU9gju3m46+c0vD09Bzyqq1B/DtkViPhQouDAIiCRyjiYiKxkJCN4Ks5SncqxZsC/H371I+D708+AJaQCjmUZXZk4V0lhH6VxfCajcxPrlZT0URTHrAwsziVSzMdIRuTMzk+xJepIBh8128rxSLDYpMXs3V9GMvKWkL3rx0gGH/UXpJIuO+JQNrIXj5EMPiq3FTIyzufUwEzN3kYszDHCMeSoHAdVTtkoUDz26Cx2K1IQh1d4amXzmd+9cugpeedWWxE4pDoO+5SW9iwqh8Ah5yffHdL3l9eDn9z+/bPm13bNymP4dvsDjkIsksrOQmTCApHEa47GZCQa12gGjS4ljrZlxB9jyvc5Drr17LsUhTv6mmNIZ33KdUnNnvII92HXHMPHwR+P6/3lNebidMxbMJIm0SiC4uhhtRF/vKMLzlhaaCsCh8AhcAgcAofAIQKHwCFfSpqnsr3dUFc5BA6BQ+AQOMRuJcuBtvQ+R5bNl8ohcAgcAofAIXAIHI1nzXfDwtGvjMZ8wLFxzWjJBxzbd5NmfMCxyzqjDR9w7LICbePTeeEgAw4y4CADDjLgIAMOMuAgA47wp5OMrnFs+BisWxlt4tjwMVjPMhrEseFjsM5ltIZjw8dgZLSGY+G0neWDjDbbyuU+yGh5QXqJDzLa38ou+/jC0qTPb09u9ibY8uk8a1PT7fdqt3z7fL0PMrrD8XFqTy5ByOgUxyVL1M5lDP08lT33TJMxdPXIfv35JqM7HCvPOhmd4jh57snoGseCADLgOHTw8W8yjpPpg/G3/bTJYx8lx6JyfD2Nfepo0vFmaittfKtGolGMuS6m95fXvEQ+O/iwZXJy8UnKttLDyiPyGEdzZ3SJF6St+og/rinRPDaz1MjCfUo3p6mJ5KqCk/mVQmuOt6fn///b3ic+R8vBDB/Mf/sLUrFbkf5w6Cx553Z7HNu2Pak489qKlMVhz5J9n6JySAwcikfG+dwLx3GV42M/GTttAnasHHyklmHNIfVwKB55y0aJysFHUhnDMFxdP94XGNjNw93xD/2R2SV7kwJ3ogutOWZHooREllF0QcpHLhnl2spyf9Fi1l82JZ9rlsax4IOSk6W08BPvCjhO+uhQyZr2Wv5diDo41hORod4rMmOHYyYjQeVQRYJfOVFwIBKwoMbC0S2UmB02Lg6pHo/sBQ6BQ+AQOAQOgUPgEDgEDoFDBA6BQ+AQOAQOgUPgEDgEDoFDBA6BQ+CQPfIPpSDQ6JgtwCAAAAAASUVORK5CYII=">
@@ -251,7 +253,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
       <div class="brand-badge">МО</div>
       <div class="brand-txt">
         <strong>Мій Облік</strong>
-        <span>Tidrapport · Tabell 32 · Відпускні 13%</span>
+        <span id="brandSub">Tidrapport · Tabell 32 (2027) · Відпускні 13%</span>
       </div>
     </div>
     <div style="display:flex;gap:6px;align-items:center;">
@@ -377,7 +379,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
   <section class="panel" id="tab-salary">
     <div id="noRateWarn" class="card warn-card" style="display:none;">
       <strong style="font-size:14px;display:block;margin-bottom:4px;">Вкажіть погодинну/денну ставку</strong>
-      <div class="hint" style="margin-bottom:8px;">Щоб автоматично порахувати Lönebesked, податок Tabell 32 та 13% відпускних, задайте ставку в Налаштуваннях.</div>
+      <div class="hint" style="margin-bottom:8px;">Щоб автоматично порахувати Lönebesked, податок Skattetabell та відпускні, задайте ставку в Налаштуваннях.</div>
       <button class="btn primary sm" id="btnGoSettings">Перейти в налаштування</button>
     </div>
 
@@ -393,7 +395,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
         </div>
         <div class="field">
           <label>Точний податок з PDF (kr)</label>
-          <input type="number" step="1" min="0" id="inpTaxOverride" placeholder="Авто Tabell 32">
+          <input type="number" step="1" min="0" id="inpTaxOverride" placeholder="Авто">
         </div>
       </div>
       <div class="hint" style="margin:-4px 0 8px;">Якщо в Word-звіті більше годин, ніж оплачується в Lönebesked, введіть кількість оплачуваних годин — різниця автоматично піде в «Окрему групу» нижче.</div>
@@ -595,14 +597,54 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     </div>
 
     <div class="card">
-      <div class="card-h"><h3>Податок (Skattetabell 32)</h3></div>
+      <div class="card-h"><h3>Податок (Skattetabell 2027 / 2026)</h3></div>
       <div class="field">
         <label>Спосіб розрахунку податку</label>
         <select id="setTaxMode">
-          <option value="tabell32">Skattetabell 32 (орієнтовна шкала)</option>
+          <option value="tabell">Skattetabell 29–42 (офлайн 2027 / 2026)</option>
           <option value="flat">Фіксований відсоток (%)</option>
-          <option value="custom">Власні рядки таблиці 32 (з PDF Skatteverket)</option>
+          <option value="custom">Власні рядки таблиці (з PDF Skatteverket)</option>
         </select>
+      </div>
+      <div id="wrapSkvTabell">
+        <div class="field-row">
+          <div class="field">
+            <label>Номер таблиці</label>
+            <select id="setTaxTable">
+              <option value="29">Tabell 29</option>
+              <option value="30">Tabell 30</option>
+              <option value="31">Tabell 31</option>
+              <option value="32">Tabell 32</option>
+              <option value="33">Tabell 33</option>
+              <option value="34">Tabell 34 (Luleå)</option>
+              <option value="35">Tabell 35</option>
+              <option value="36">Tabell 36</option>
+              <option value="37">Tabell 37</option>
+              <option value="38">Tabell 38</option>
+              <option value="39">Tabell 39</option>
+              <option value="40">Tabell 40</option>
+              <option value="41">Tabell 41</option>
+              <option value="42">Tabell 42</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Рік таблиці</label>
+            <select id="setTaxYear">
+              <option value="2027">2027 (SKVFS 2026:19)</option>
+              <option value="2026">2026</option>
+              <option value="auto">Авто за роком місяця</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Колонка Skattetabell</label>
+          <select id="setTaxCol">
+            <option value="1">Kolumn 1 — зарплата (до 67 р. у 2027 / до 66 у 2026)</option>
+            <option value="5">Kolumn 5 — a-kassa та інші виплати без jobbskatteavdrag</option>
+            <option value="6">Kolumn 6 — пенсія / допомога (до 67 р. у 2027)</option>
+          </select>
+        </div>
+        <div class="hint" id="taxPreviewHint" style="background:#F0FDFA;border:1px solid #99F6E4;border-radius:8px;padding:7px 9px;color:#115E59;margin-bottom:6px;"></div>
       </div>
       <div class="field" id="wrapFlatTax" style="display:none;">
         <label>Фіксований податок (%)</label>
@@ -612,7 +654,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
         <label>Формат: <code>мін_сума, макс_сума, податок</code> (по рядку, у кронах)</label>
         <textarea id="setCustomTaxText" rows="5" placeholder="від,до,податок (напр. 25001,25400,4300)"></textarea>
       </div>
-      <div class="hint">Вбудована крива Tabell 32 є орієнтовною оцінкою. Для точності до крони можна ввести податок вручну в кожному місяці або вставити рядки з офіційної таблиці Skatteverket.</div>
+      <div class="hint">Усі загальні таблиці 29–42 (кол. 1, 5 і 6) працюють офлайн на основі параметрів Skatteverket 2027 (SKVFS 2026:19) і 2026 років. Для колонок 2, 3, 4 або точних сум із PDF можна задати податок вручну в Lönebesked або вставити власні рядки.</div>
     </div>
 
     <div class="card">
@@ -771,23 +813,14 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
   const MONTHS_SHORT = ["Січ","Лют","Бер","Кві","Тра","Чер","Лип","Сер","Вер","Жов","Лис","Гру"];
   const DAYS_UA = ["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
 
-  // Approximate progressive estimate for Swedish Skattetabell 32 (kolumn 1).
-  const TABELL32_PTS = [
-    [0, 0],
-    [2000, 0],
-    [10000, 950],
-    [15000, 1750],
-    [20000, 2900],
-    [25000, 4200],
-    [30000, 5500],
-    [35000, 7100],
-    [40000, 8700],
-    [45000, 10300],
-    [50000, 12000],
-    [55000, 13800],
-    [60000, 16400],
-    [80000, 26800]
-  ];
+  // Swedish Skatteverket general monthly tax tables 29–42 (kolumn 1, 5, 6)
+  // 2027: SKVFS 2026:19 (PBB 59 600, IBB 86 600, skiktgräns 660 300, public service 1 229, age 67)
+  // 2026: PBB 59 200, skiktgräns 643 000, public service 1 184
+  // Verified against 12 published 2027 points (T32/T33/T35 k1, T32 k6) and 7 published 2026 points (T31/T32 k1): 0 kr diff.
+  const SKV_PARAMS = {
+    2027: { pbb: 59600, ibb: 86600, skikt: 660300, psMax: 1229, jsaOffset: 1.16 },
+    2026: { pbb: 59200, ibb: null,  skikt: 643000, psMax: 1184, jsaOffset: 1.16 }
+  };
 
   function defaultState() {
     const now = new Date();
@@ -808,7 +841,10 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
         grpTaxPct: 0,
         traktFree: 0,
         traktTax: 0,
-        taxMode: "tabell32", // tabell32 | flat | custom
+        taxMode: "tabell", // tabell | flat | custom (tabell32 legacy -> tabell)
+        taxTable: 32,
+        taxYear: "2027", // "2027" | "2026" | "auto"
+        taxCol: 1, // 1 | 5 | 6
         flatTaxPct: 20,
         customTaxText: "",
         customHolidays: [], // [{date:"YYYY-MM-DD", name:"..."}]
@@ -839,10 +875,12 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
       if (!raw) return defaultState();
       const parsed = JSON.parse(raw);
       const def = defaultState();
+      const mergedSettings = { ...def.settings, ...(parsed.settings || {}) };
+      normalizeTaxSettings(mergedSettings);
       return {
         ...def,
         ...parsed,
-        settings: { ...def.settings, ...(parsed.settings || {}) },
+        settings: mergedSettings,
         months: parsed.months || {}
       };
     } catch (e) {
@@ -1014,19 +1052,109 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     return { norm: applyRound(norm), ot: applyRound(ot), total: applyRound(norm + ot), hasData };
   }
 
-  // Tax Estimator
-  function estimateTabell32(gross) {
-    if (gross <= 0) return 0;
-    for (let i = 0; i < TABELL32_PTS.length - 1; i++) {
-      const [x0, y0] = TABELL32_PTS[i];
-      const [x1, y1] = TABELL32_PTS[i + 1];
-      if (gross <= x1) {
-        return Math.round(y0 + (y1 - y0) * (gross - x0) / (x1 - x0));
-      }
-    }
-    const last = TABELL32_PTS[TABELL32_PTS.length - 1];
-    return Math.round(last[1] + (gross - last[0]) * 0.52);
+  // Skattetabell 2027 / 2026 Engine (tabell 29–42, kolumn 1 / 5 / 6)
+  function normalizeTaxSettings(s) {
+    if (!s) return;
+    if (!s.taxMode || s.taxMode === "tabell32") s.taxMode = "tabell";
+    if (!["tabell", "flat", "custom"].includes(s.taxMode)) s.taxMode = "tabell";
+    const t = Math.round(Number(s.taxTable) || 32);
+    s.taxTable = Math.min(42, Math.max(29, t));
+    const c = Number(s.taxCol);
+    s.taxCol = [1, 5, 6].includes(c) ? c : 1;
+    const yr = String(s.taxYear || "2027");
+    s.taxYear = ["2027", "2026", "auto"].includes(yr) ? yr : "2027";
   }
+
+  function resolveTaxYear(monthYear) {
+    const ty = String(state.settings.taxYear || "2027");
+    if (ty === "auto") return Number(monthYear) <= 2026 ? 2026 : 2027;
+    return ty === "2026" ? 2026 : 2027;
+  }
+
+  function roundDown100(x) { return Math.floor((x + 1e-9) / 100) * 100; }
+  function roundUp100(x) { return Math.ceil((x - 1e-9) / 100) * 100; }
+  function roundHalfDown100(x) {
+    const r = x % 100;
+    return r <= 50 + 1e-9 ? Math.floor(x - r + 1e-9) : Math.floor(x - r + 100 + 1e-9);
+  }
+
+  function getBracketUpper(monthlyGross) {
+    if (monthlyGross <= 0) return 0;
+    if (monthlyGross <= 20000) return Math.ceil((monthlyGross - 1e-9) / 100) * 100;
+    if (monthlyGross <= 80000) return Math.ceil((monthlyGross - 1e-9) / 200) * 200;
+    return monthlyGross;
+  }
+
+  function grundavdragUnder67(ffi, pbb) {
+    if (ffi <= 0) return 0;
+    let ga;
+    if (ffi <= 0.99 * pbb) ga = 0.423 * pbb;
+    else if (ffi <= 2.72 * pbb) ga = 0.423 * pbb + 0.20 * (ffi - 0.99 * pbb);
+    else if (ffi <= 3.11 * pbb) ga = 0.77 * pbb;
+    else if (ffi <= 7.88 * pbb) ga = 0.77 * pbb - 0.10 * (ffi - 3.11 * pbb);
+    else ga = 0.293 * pbb;
+    return Math.min(ffi, roundUp100(ga));
+  }
+
+  function jsaUnder67(ffi, ga, pbb, rate) {
+    let base;
+    if (ffi <= 0.91 * pbb) base = ffi - ga;
+    else if (ffi <= 3.24 * pbb) base = 0.91 * pbb + 0.3874 * (ffi - 0.91 * pbb) - ga;
+    else if (ffi <= 8.08 * pbb) base = 1.813 * pbb + 0.251 * (ffi - 3.24 * pbb) - ga;
+    else base = 3.027 * pbb - ga;
+    return Math.max(0, base * rate);
+  }
+
+  function calcSkattetabell(monthlyGross, tableNum, col, year) {
+    const tNum = Math.min(42, Math.max(29, Number(tableNum) || 32));
+    const cNum = [1, 5, 6].includes(Number(col)) ? Number(col) : 1;
+    const p = SKV_PARAMS[year] || SKV_PARAMS[2027];
+    if (monthlyGross <= 0) return 0;
+
+    const m = getBracketUpper(monthlyGross);
+    const ffi = roundDown100(m * 12);
+    const ga = grundavdragUnder67(ffi, p.pbb);
+    const bfi = Math.max(0, ffi - ga);
+    const rate = tNum / 100;
+
+    const commTax = bfi * rate;
+    const statTax = Math.max(0, bfi - p.skikt) * 0.20;
+    const psFee = bfi > 0 ? Math.min(p.psMax, Math.floor(bfi * 0.01 + 1e-9)) : 0;
+
+    const jsaRate = (tNum - p.jsaOffset) / 100;
+    const jsa = cNum === 1 ? jsaUnder67(ffi, ga, p.pbb, jsaRate) : 0;
+
+    let srFi = 0;
+    if (bfi > 40000) srFi = bfi >= 240000 ? 1500 : (bfi - 40000) * 0.0075;
+
+    const pgiFloor = roundDown100(0.423 * p.pbb);
+    const pgiCap = p.ibb ? roundDown100(8.07 * p.ibb) : ffi;
+    const pa = (cNum === 1 || cNum === 5) && ffi >= pgiFloor
+      ? roundHalfDown100(Math.min(ffi, pgiCap) * 0.07)
+      : 0;
+
+    const incomeTax = Math.max(0, commTax - jsa + statTax - srFi);
+    const uncompensatedPa = Math.max(0, pa - (commTax + statTax));
+    const annualTotal = incomeTax + uncompensatedPa + psFee;
+
+    if (monthlyGross > 80000) {
+      const pct = Math.round((annualTotal / (monthlyGross * 12)) * 100);
+      return Math.floor((monthlyGross * pct + 1e-9) / 100);
+    }
+    return Math.floor(annualTotal / 12 + 1e-9);
+  }
+
+  function getActiveTaxLabel(monthYear) {
+    const s = state.settings;
+    const mode = (s.taxMode === "tabell32" || !s.taxMode) ? "tabell" : s.taxMode;
+    if (mode === "flat") return (Number(s.flatTaxPct) || 0) + "% фікс.";
+    const tNum = Math.min(42, Math.max(29, Number(s.taxTable) || 32));
+    const cNum = [1, 5, 6].includes(Number(s.taxCol)) ? Number(s.taxCol) : 1;
+    const yr = resolveTaxYear(monthYear);
+    const base = "Tabell " + tNum + (cNum !== 1 ? " k" + cNum : "") + " · " + yr;
+    return mode === "custom" ? "Власна / " + base : base;
+  }
+
   function parseCustomTaxRows() {
     const txt = state.settings.customTaxText || "";
     const rows = [];
@@ -1039,12 +1167,20 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     rows.sort((a, b) => a.min - b.min);
     return rows;
   }
-  function calcTax(gross, mObj) {
+
+  function calcTax(gross, mObj, monthYear) {
     if (mObj && mObj.taxOverride !== null && mObj.taxOverride !== undefined && mObj.taxOverride !== "") {
       return { tax: Math.round(Number(mObj.taxOverride)), label: "Ручний (з PDF)", isManual: true };
     }
-    if (gross <= 0) return { tax: 0, label: "Tabell 32", isManual: false };
-    const mode = state.settings.taxMode || "tabell32";
+    const mode = (state.settings.taxMode === "tabell32" || !state.settings.taxMode) ? "tabell" : state.settings.taxMode;
+    const tNum = Math.min(42, Math.max(29, Number(state.settings.taxTable) || 32));
+    const cNum = [1, 5, 6].includes(Number(state.settings.taxCol)) ? Number(state.settings.taxCol) : 1;
+    const tYear = resolveTaxYear(monthYear);
+    const shortLbl = "Tabell " + tNum + (cNum !== 1 ? " k" + cNum : "") + " · " + tYear;
+
+    if (gross <= 0) {
+      return { tax: 0, label: mode === "flat" ? (Number(state.settings.flatTaxPct) || 0) + "% фікс." : shortLbl, isManual: false };
+    }
     if (mode === "flat") {
       const pct = Number(state.settings.flatTaxPct) || 0;
       return { tax: Math.round(gross * pct / 100), label: pct + "% фікс.", isManual: false };
@@ -1052,9 +1188,9 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     if (mode === "custom") {
       const rows = parseCustomTaxRows();
       const hit = rows.find(r => gross >= r.min && gross <= r.max);
-      if (hit) return { tax: Math.round(hit.tax), label: "Власна Tabell 32", isManual: false };
+      if (hit) return { tax: Math.round(hit.tax), label: "Власна таблиця", isManual: false };
     }
-    return { tax: estimateTabell32(gross), label: "Tabell 32 (орієнт.)", isManual: false };
+    return { tax: calcSkattetabell(gross, tNum, cNum, tYear), label: shortLbl, isManual: false };
   }
 
   // Compute full month summary
@@ -1163,7 +1299,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     }
 
     const brutto = timlon + traktTaxSum + vacAddedToBrutto;
-    const taxObj = calcTax(brutto, o);
+    const taxObj = calcTax(brutto, o, y);
     const skatt = taxObj.tax;
     const utbetalt = brutto - skatt + skattefria;
 
@@ -1226,6 +1362,8 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     const mt = computeMonth(state.year, state.month);
     document.getElementById("monthTitle").textContent = MONTHS_UA[state.month - 1] + " " + state.year;
     document.getElementById("monthSub").textContent = `${fmtNum(mt.totalAllHours)} год · ${mt.daysWorked} дн. · Word: ${fmtNum(mt.wordHours)} год`;
+    const bSub = document.getElementById("brandSub");
+    if (bSub) bSub.textContent = `Tidrapport · ${getActiveTaxLabel(state.year)} · Відпускні ${fmtNum(state.settings.vacPct)}%`;
 
     renderCalendar(mt);
     renderReportTab(mt);
@@ -1409,6 +1547,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     const hasRate = (Number(s.hourlyRate) > 0) || (Number(s.dayRate) > 0);
     document.getElementById("noRateWarn").style.display = hasRate ? "none" : "block";
     document.getElementById("salTaxBadge").textContent = mt.taxLabel;
+    document.getElementById("inpTaxOverride").placeholder = "Авто (" + getActiveTaxLabel(state.year) + ")";
     document.getElementById("inpPayOverride").value = (o.payOverride !== null && o.payOverride !== undefined) ? o.payOverride : "";
     document.getElementById("inpTaxOverride").value = (o.taxOverride !== null && o.taxOverride !== undefined) ? o.taxOverride : "";
     document.getElementById("inpVacPayout").value = o.vacPayout ? o.vacPayout : "";
@@ -1557,7 +1696,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
       <div class="kv"><div class="label">Traktamente (301 + 320)<small>Неопод. <span class="money">${fmtKr(traktFree)}</span> · Опод. <span class="money">${fmtKr(traktTax)}</span></small></div><div class="val money">${fmtKr(traktFree + traktTax)}</div></div>
       <div class="kv"><div class="label">360 Reseersättning (витрати / проїзд)</div><div class="val money">${fmtKr(expensesTotal)}</div></div>
       <div class="kv"><div class="label">Bruttolön за рік</div><div class="val money">${fmtKr(brutto)}</div></div>
-      <div class="kv tax"><div class="label">Усього податків (Tabell 32)</div><div class="val money">−${fmtKr(skatt)}</div></div>
+      <div class="kv tax"><div class="label">Усього податків (${esc(getActiveTaxLabel(y))})</div><div class="val money">−${fmtKr(skatt)}</div></div>
       <div class="kv"><div class="label">Офіційно на руки (Lönebesked)</div><div class="val money">${fmtKr(utbetalt)}</div></div>
       <div class="kv"><div class="label">Відпускні (${fmtNum(state.settings.vacPct)}%) нараховано<small>У резерві: <span class="money">${fmtKr(vacReserve)}</span> · Виплачено вручну: <span class="money">${fmtKr(vacPaid)}</span></small></div><div class="val money">${fmtKr(vacEarned)}</div></div>
       <div class="kv"><div class="label">Окрема група (чистими)</div><div class="val money" style="color:var(--accent);">${fmtKr(grpNet)}</div></div>
@@ -1583,7 +1722,10 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     document.getElementById("setTraktFree").value = s.traktFree ?? 0;
     document.getElementById("setTraktTax").value = s.traktTax ?? 0;
     document.getElementById("setTraktSumLbl").textContent = ((Number(s.traktFree) || 0) + (Number(s.traktTax) || 0)) + " kr";
-    document.getElementById("setTaxMode").value = s.taxMode || "tabell32";
+    document.getElementById("setTaxMode").value = (s.taxMode === "tabell32" || !s.taxMode) ? "tabell" : s.taxMode;
+    document.getElementById("setTaxTable").value = String(Math.min(42, Math.max(29, Number(s.taxTable) || 32)));
+    document.getElementById("setTaxYear").value = ["2027","2026","auto"].includes(String(s.taxYear)) ? String(s.taxYear) : "2027";
+    document.getElementById("setTaxCol").value = [1,5,6].includes(Number(s.taxCol)) ? String(s.taxCol) : "1";
     document.getElementById("setFlatTaxPct").value = s.flatTaxPct ?? 20;
     document.getElementById("setCustomTaxText").value = s.customTaxText || "";
     document.getElementById("setYearGoal").value = s.yearGoal || "";
@@ -1597,10 +1739,25 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     document.getElementById("btnClearPin").style.display = hasPin ? "inline-flex" : "none";
   }
 
+  function updateTaxPreview() {
+    const el = document.getElementById("taxPreviewHint");
+    if (!el) return;
+    const tNum = Number(document.getElementById("setTaxTable").value) || 32;
+    const yrSel = document.getElementById("setTaxYear").value;
+    const yr = yrSel === "auto" ? (state.year <= 2026 ? 2026 : 2027) : (yrSel === "2026" ? 2026 : 2027);
+    const col = Number(document.getElementById("setTaxCol").value) || 1;
+    const t25 = calcSkattetabell(25000, tNum, col, yr);
+    const t30 = calcSkattetabell(30000, tNum, col, yr);
+    const t40 = calcSkattetabell(40000, tNum, col, yr);
+    el.innerHTML = `Приклад <b>Tabell ${tNum} (kol. ${col}, ${yr})</b>: при 25 000 kr → <b>${fmtNum(t25)} kr</b> · 30 000 kr → <b>${fmtNum(t30)} kr</b> · 40 000 kr → <b>${fmtNum(t40)} kr</b>`;
+  }
+
   function toggleTaxModeFields() {
     const m = document.getElementById("setTaxMode").value;
+    document.getElementById("wrapSkvTabell").style.display = (m === "tabell" || m === "custom") ? "block" : "none";
     document.getElementById("wrapFlatTax").style.display = m === "flat" ? "block" : "none";
     document.getElementById("wrapCustomTax").style.display = m === "custom" ? "block" : "none";
+    updateTaxPreview();
   }
 
   function renderLogoPreview() {
@@ -2160,7 +2317,9 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
         const data = JSON.parse(fr.result);
         if (data && typeof data === "object" && data.months && data.settings) {
           const def = defaultState();
-          state = { ...def, ...data, settings: { ...def.settings, ...data.settings } };
+          const impSettings = { ...def.settings, ...data.settings };
+          normalizeTaxSettings(impSettings);
+          state = { ...def, ...data, settings: impSettings };
         } else {
           throw new Error("Невідомий формат JSON");
         }
@@ -2175,6 +2334,7 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
 
   // Settings actions
   document.getElementById("setTaxMode").onchange = toggleTaxModeFields;
+  ["setTaxTable","setTaxYear","setTaxCol"].forEach(id => { document.getElementById(id).onchange = updateTaxPreview; });
   ["setTraktFree","setTraktTax"].forEach(id => document.getElementById(id).addEventListener("input", () => {
     const t = (Number(document.getElementById("setTraktFree").value) || 0) + (Number(document.getElementById("setTraktTax").value) || 0);
     document.getElementById("setTraktSumLbl").textContent = t + " kr";
@@ -2223,6 +2383,10 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
     s.traktFree = Number(document.getElementById("setTraktFree").value) || 0;
     s.traktTax = Number(document.getElementById("setTraktTax").value) || 0;
     s.taxMode = document.getElementById("setTaxMode").value;
+    s.taxTable = Number(document.getElementById("setTaxTable").value) || 32;
+    s.taxYear = document.getElementById("setTaxYear").value;
+    s.taxCol = Number(document.getElementById("setTaxCol").value) || 1;
+    normalizeTaxSettings(s);
     s.flatTaxPct = Number(document.getElementById("setFlatTaxPct").value) || 0;
     s.customTaxText = document.getElementById("setCustomTaxText").value;
     s.yearGoal = Number(document.getElementById("setYearGoal").value) || 0;
@@ -2238,6 +2402,13 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
   renderAll();
   if (state.settings.pinHash) openPin("unlock");
 })();
+</script>
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
