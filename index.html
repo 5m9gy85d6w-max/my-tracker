@@ -1,0 +1,2142 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Мій Облік — Години, Зарплата та Податки</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Мій Облік" />
+  <meta name="theme-color" content="#0f766e" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --line: #e2e8f0;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-t: env(safe-area-inset-top, 0px);
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      background-color: var(--bg);
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Privacy Mode Blur */
+    body.privacy-on .money-val {
+      filter: blur(7px);
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+    body:not(.privacy-on) .money-val {
+      filter: blur(0);
+      transition: filter 0.2s ease;
+    }
+    /* Safe padding for mobile bottom nav */
+    .main-pad {
+      padding-bottom: calc(88px + var(--safe-b));
+    }
+    @media (min-width: 768px) {
+      .main-pad {
+        padding-bottom: 40px;
+      }
+    }
+    .bottom-nav {
+      padding-bottom: calc(8px + var(--safe-b));
+    }
+    .top-header {
+      padding-top: calc(10px + var(--safe-t));
+    }
+    /* Hide scrollbar cleanly */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed left-1/2 bottom-24 md:bottom-8 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none z-[120] bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg transition-all duration-200 whitespace-nowrap max-w-[92vw] truncate"></div>
+
+  <!-- AUTH / SIGN-IN SCREEN -->
+  <div id="authScreen" class="hidden fixed inset-0 z-[90] bg-slate-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-3xl p-7 shadow-sm">
+      <div class="w-12 h-12 rounded-2xl bg-teal-700 text-white flex items-center justify-center mb-5 shadow-sm">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="3" y="11" width="18" height="10" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h1 class="text-2xl font-bold text-slate-900 tracking-tight mb-2">Мій Облік — приватний доступ</h1>
+      <p class="text-sm text-slate-600 leading-relaxed mb-6">
+        Ваші години, зарплата, відпускні та податки бачите лише ви. Усі дані ізольовані у вашому особистому сховищі.
+      </p>
+
+      <div id="authError" class="hidden mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+
+      <button id="btnSignInAnon" class="w-full py-3.5 px-4 rounded-2xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+        Увійти в особистий кабінет
+      </button>
+
+      <p class="text-[11px] text-slate-400 text-center mt-5 leading-normal">
+        Режим приватності та додатковий 4-значний PIN-код доступні в Налаштуваннях після входу.
+      </p>
+    </div>
+  </div>
+
+  <!-- PIN LOCK OVERLAY -->
+  <div id="pinOverlay" class="hidden fixed inset-0 z-[100] bg-slate-900/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-white rounded-3xl p-6 text-center shadow-2xl">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h2 class="text-lg font-bold text-slate-900">Введіть PIN-код</h2>
+      <p class="text-xs text-slate-500 mt-1 mb-5">Приватний доступ до ваших фінансів</p>
+
+      <div id="pinDots" class="flex items-center justify-center gap-4 mb-5">
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-slate-300 bg-transparent transition"></span>
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-slate-300 bg-transparent transition"></span>
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-slate-300 bg-transparent transition"></span>
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-slate-300 bg-transparent transition"></span>
+      </div>
+      <div id="pinErr" class="h-4 text-xs font-medium text-rose-600 mb-3"></div>
+
+      <div class="grid grid-cols-3 gap-2.5 mb-4">
+        <button data-pin="1" class="pin-key h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xl font-bold text-slate-800">1</button>
+        <button data-pin="2" class="pin-key h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xl font-bold text-slate-800">2</button>
+        <button data-pin="3" class="pin-key h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xl font-bold text-slate-800">3</button>
+        <button data-pin="4" class="pin-key h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xl font-bold text-slate-800">4</button>
+        <button data-pin="5" class="pin-key h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xl font-bold text-slate-800">5</button>
+        <button data-pin="6" class="pin-key h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xl font-bold text-slate-800">6</button>
+        <button data-pin="7" class="pin-key h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xl font-bold text-slate-800">7</button>
+        <button data-pin="8" class="pin-key h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xl font-bold text-slate-800">8</button>
+        <button data-pin="9" class="pin-key h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xl font-bold text-slate-800">9</button>
+        <button id="pinResetBtn" class="h-14 rounded-2xl bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700">Скинути</button>
+        <button data-pin="0" class="pin-key h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xl font-bold text-slate-800">0</button>
+        <button id="pinBackBtn" class="h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 text-lg font-bold text-slate-700">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="appShell" class="hidden">
+
+    <!-- STICKY TOP HEADER -->
+    <header class="top-header sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+      <div class="max-w-5xl mx-auto px-4 pb-2.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15.5 14"></polyline>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="font-bold text-slate-900 text-sm sm:text-base leading-tight truncate">Мій Облік</div>
+            <div id="syncStatus" class="text-[11px] text-teal-700 font-medium leading-tight truncate">Приватний доступ · синхронізовано</div>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl gap-1">
+          <button data-tab="calendar" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Календар</button>
+          <button data-tab="monthly" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Помісячно</button>
+          <button data-tab="yearly" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Річний звіт</button>
+          <button data-tab="settings" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Налаштування</button>
+        </nav>
+
+        <!-- Right Header Controls -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="privacyToggleBtn" title="Приховати / показати суми" class="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-95 flex items-center justify-center text-slate-700 transition">
+            <svg id="eyeIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+          <button id="headerAddBtn" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold shadow-sm transition">
+            <span>+</span> Додати день
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-5xl mx-auto px-4 pt-4 main-pad">
+
+      <!-- SETUP BANNER (if hourly rate is 0) -->
+      <div id="setupBanner" class="hidden mb-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="text-sm font-bold text-amber-900">Вкажіть вашу ставку та податок</div>
+          <div class="text-xs text-amber-800 mt-0.5">Щоб зарплата «Брутто», «Податок» та «На руки» рахувались точно, задайте ставку за годину/день у Налаштуваннях.</div>
+        </div>
+        <button id="goSettingsBtn" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shrink-0 transition">
+          Перейти в налаштування
+        </button>
+      </div>
+
+      <!-- TAB 1: КАЛЕНДАР -->
+      <section id="tab-calendar" class="tab-view">
+        <!-- Month Navigator -->
+        <div class="flex items-center justify-between gap-2 mb-4 bg-white border border-slate-200 rounded-2xl p-2 shadow-sm">
+          <button id="prevMonthBtn" aria-label="Попередній місяць" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 flex items-center justify-center text-slate-800 font-bold text-lg">‹</button>
+          <div class="text-center">
+            <div id="calMonthTitle" class="text-base sm:text-lg font-bold text-slate-900">Грудень 2026</div>
+            <button id="todayQuickBtn" class="text-xs font-semibold text-teal-700 hover:underline mt-0.5">Сьогодні</button>
+          </div>
+          <button id="nextMonthBtn" aria-label="Наступний місяць" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 flex items-center justify-center text-slate-800 font-bold text-lg">›</button>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <!-- Year Hours -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span id="cardYearLabel" class="text-xs font-semibold text-slate-500">Годин за рік (2026)</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700">Рік</span>
+            </div>
+            <div id="cardYearHours" class="text-2xl sm:text-3xl font-extrabold text-teal-700 tabular-nums mt-1.5">0 год</div>
+            <div id="cardYearSub" class="text-[11px] text-slate-500 mt-1 tabular-nums">0 роб. днів · 0 год у червоні дні</div>
+          </div>
+
+          <!-- Month Hours -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Годин за місяць</span>
+              <span id="cardMonthDaysBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 tabular-nums">0 днів</span>
+            </div>
+            <div id="cardMonthHours" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums mt-1.5">0 год</div>
+            <div id="cardMonthSub" class="text-[11px] text-slate-500 mt-1 tabular-nums">Звичайні: 0 · Червоні: 0 год</div>
+          </div>
+
+          <!-- Month Salary -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Зарплата (місяць)</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">На руки</span>
+            </div>
+            <div id="cardMonthNet" class="money-val text-2xl sm:text-3xl font-extrabold text-teal-700 tabular-nums mt-1.5">0 kr</div>
+            <div class="text-[11px] text-slate-500 mt-1 flex flex-wrap gap-x-2 gap-y-0.5 tabular-nums">
+              <span>Брутто: <b id="cardMonthGross" class="money-val text-slate-700">0</b></span>
+              <span>Податок: <b id="cardMonthTax" class="money-val text-rose-600">0</b></span>
+              <span id="cardMonthVacWrap" class="hidden">Відпускні: <b id="cardMonthVac" class="money-val text-amber-600">0</b></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Primary Add Button -->
+        <button id="mobileAddDayBtn" class="w-full sm:hidden mb-4 py-3.5 rounded-2xl bg-teal-700 active:bg-teal-800 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2">
+          <span class="text-lg leading-none">+</span> Додати день
+        </button>
+
+        <!-- Calendar Grid -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm mb-4">
+          <div class="grid grid-cols-7 gap-1 mb-2 text-center">
+            <div class="text-[11px] font-bold text-slate-500 py-1">Пн</div>
+            <div class="text-[11px] font-bold text-slate-500 py-1">Вт</div>
+            <div class="text-[11px] font-bold text-slate-500 py-1">Ср</div>
+            <div class="text-[11px] font-bold text-slate-500 py-1">Чт</div>
+            <div class="text-[11px] font-bold text-slate-500 py-1">Пт</div>
+            <div class="text-[11px] font-bold text-rose-600 py-1">Сб</div>
+            <div class="text-[11px] font-bold text-rose-600 py-1">Нд</div>
+          </div>
+          <div id="calendarGrid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-500">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-teal-700"></span> Відпрацьовано</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-100 border border-rose-300"></span> Червоний день / вихідний</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-800"></span> Оплата «За день»</span>
+          </div>
+        </div>
+
+        <!-- Logged Shifts List -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900">Записані дні за місяць</h3>
+            <span id="monthLogCount" class="text-xs font-medium text-slate-500 tabular-nums">0 записів</span>
+          </div>
+          <div id="monthShiftsList" class="divide-y divide-slate-100"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ПОМІСЯЧНО -->
+      <section id="tab-monthly" class="tab-view hidden">
+        <div class="flex items-center justify-between gap-2 mb-4 bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm">
+          <button id="mPrevYearBtn" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-lg">‹</button>
+          <div class="text-center">
+            <div id="monthlyYearTitle" class="text-lg font-bold text-slate-900">2026 рік</div>
+            <div class="text-[11px] text-slate-500">Кожен місяць рахується окремо + відпускні</div>
+          </div>
+          <button id="mNextYearBtn" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-lg">›</button>
+        </div>
+
+        <!-- Interactive SVG Chart -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-bold text-slate-900">Динаміка по місяцях</h3>
+            <div class="flex bg-slate-100 p-0.5 rounded-lg text-xs font-semibold">
+              <button id="chartModeMoney" class="px-2.5 py-1 rounded-md bg-white shadow-sm text-slate-900">Зарплата</button>
+              <button id="chartModeHours" class="px-2.5 py-1 rounded-md text-slate-500">Години</button>
+            </div>
+          </div>
+          <div id="monthlyChartWrap" class="w-full overflow-x-auto no-scrollbar"></div>
+          <div id="chartLegend" class="flex flex-wrap items-center gap-4 mt-2.5 text-[11px] text-slate-600">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-teal-700"></span> На руки</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span> Відпускні</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span> Податок</span>
+          </div>
+        </div>
+
+        <!-- Responsive Table / Cards -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div class="hidden lg:grid grid-cols-12 gap-2 px-4 py-3 bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wide">
+            <div class="col-span-2">Місяць</div>
+            <div class="col-span-1 text-right">Години</div>
+            <div class="col-span-1 text-right">Осн. брутто</div>
+            <div class="col-span-1 text-right">Черв. доп.</div>
+            <div class="col-span-2 text-center">Відпускні</div>
+            <div class="col-span-1 text-right">Брутто</div>
+            <div class="col-span-2 text-right">Податок</div>
+            <div class="col-span-2 text-right">На руки</div>
+          </div>
+          <div id="monthlyBreakdownList" class="divide-y divide-slate-100"></div>
+          <div id="monthlyTotalsFooter" class="bg-slate-900 text-white px-4 py-3.5"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: РІЧНИЙ ЗВІТ -->
+      <section id="tab-yearly" class="tab-view hidden">
+        <div class="flex items-center justify-between gap-2 mb-4 bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm">
+          <button id="yPrevYearBtn" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-lg">‹</button>
+          <div id="yearlyTitle" class="text-lg font-bold text-slate-900">Річний звіт 2026</div>
+          <button id="yNextYearBtn" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-lg">›</button>
+        </div>
+
+        <!-- Hero Annual Hours -->
+        <div class="bg-gradient-to-br from-teal-800 to-teal-600 text-white rounded-3xl p-6 mb-4 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-teal-100">Всього відпрацьовано за рік</div>
+          <div id="yrHeroHours" class="text-4xl sm:text-5xl font-extrabold tabular-nums mt-2">0 год</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-white/20 text-xs">
+            <div>
+              <div class="text-teal-100">Роб. днів</div>
+              <div id="yrDays" class="text-lg font-bold tabular-nums mt-0.5">0</div>
+            </div>
+            <div>
+              <div class="text-teal-100">Сер. / місяць</div>
+              <div id="yrAvgMonth" class="text-lg font-bold tabular-nums mt-0.5">0 год</div>
+            </div>
+            <div>
+              <div class="text-teal-100">Сер. / день</div>
+              <div id="yrAvgDay" class="text-lg font-bold tabular-nums mt-0.5">0 год</div>
+            </div>
+            <div>
+              <div class="text-teal-100">Червоних днів</div>
+              <div id="yrRedDays" class="text-lg font-bold tabular-nums mt-0.5">0</div>
+            </div>
+          </div>
+
+          <!-- Optional Annual Goal Progress -->
+          <div id="yrGoalWrap" class="hidden mt-5 pt-4 border-t border-white/20">
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span>Прогрес до річної цілі</span>
+              <span id="yrGoalText" class="tabular-nums">0 / 0 год (0%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
+              <div id="yrGoalBar" class="h-full bg-white rounded-full transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shift Split & Financial Summary -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">Фінансовий підсумок за рік</h3>
+            <div class="space-y-2.5 text-sm">
+              <div class="flex justify-between">
+                <span class="text-slate-600">Основна зарплата (брутто)</span>
+                <span id="yrFinBase" class="money-val font-semibold tabular-nums">0 kr</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600">Доплата за червоні дні</span>
+                <span id="yrFinRed" class="money-val font-semibold text-rose-600 tabular-nums">0 kr</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600">Відпускні</span>
+                <span id="yrFinVac" class="money-val font-semibold text-amber-600 tabular-nums">0 kr</span>
+              </div>
+              <div class="flex justify-between pt-2.5 border-t border-slate-100">
+                <span class="font-bold text-slate-900">Разом брутто</span>
+                <span id="yrFinGross" class="money-val font-bold text-slate-900 tabular-nums">0 kr</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-rose-700 font-medium">Всього податків</span>
+                <span id="yrFinTax" class="money-val font-bold text-rose-600 tabular-nums">0 kr</span>
+              </div>
+              <div class="flex justify-between pt-2.5 border-t border-slate-200 text-base">
+                <span class="font-bold text-teal-800">Разом на руки</span>
+                <span id="yrFinNet" class="money-val font-extrabold text-teal-700 tabular-nums">0 kr</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 mb-3">Розподіл типів змін</h3>
+              <div class="space-y-3 text-sm">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                  <div>
+                    <div class="font-semibold text-slate-800">За годину</div>
+                    <div class="text-xs text-slate-500">Оплата погодинно</div>
+                  </div>
+                  <div id="yrSplitHourly" class="font-bold text-slate-900 tabular-nums">0 дн. · 0 год</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                  <div>
+                    <div class="font-semibold text-slate-800">За день</div>
+                    <div class="text-xs text-slate-500">Фіксована денна ставка</div>
+                  </div>
+                  <div id="yrSplitDaily" class="font-bold text-slate-900 tabular-nums">0 дн. · 0 год</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Export / Backup -->
+            <div class="mt-5 pt-4 border-t border-slate-100">
+              <div class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2.5">Резервна копія та експорт</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button id="exportCsvBtn" class="py-2.5 px-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-semibold transition">CSV (Excel)</button>
+                <button id="exportJsonBtn" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">Копія JSON</button>
+                <button id="importJsonBtn" class="py-2.5 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">Імпорт JSON</button>
+                <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: НАЛАШТУВАННЯ -->
+      <section id="tab-settings" class="tab-view hidden">
+        <div class="space-y-4 max-w-2xl mx-auto">
+
+          <!-- Rates & Currency -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 mb-4">Валюта та ставки</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Валюта</label>
+                <select id="stCurrency" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium focus:bg-white focus:border-teal-600 outline-none">
+                  <option value="SEK">SEK (kr) — Шведська крона</option>
+                  <option value="UAH">UAH (₴) — Українська гривня</option>
+                  <option value="EUR">EUR (€) — Євро</option>
+                  <option value="USD">USD ($) — Долар США</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Погодинна ставка</label>
+                <input id="stHourlyRate" type="number" step="0.5" min="0" placeholder="Наприклад: 200" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm tabular-nums focus:bg-white focus:border-teal-600 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Денна ставка («За день»)</label>
+                <input id="stDailyRate" type="number" step="1" min="0" placeholder="Наприклад: 1600" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm tabular-nums focus:bg-white focus:border-teal-600 outline-none" />
+                <label class="inline-flex items-center gap-2 mt-2 text-xs text-slate-600 cursor-pointer">
+                  <input id="stLinkDailyRate" type="checkbox" class="rounded text-teal-700" />
+                  <span>Авто: <b id="stLinkDailyPreview">8</b> × погодинна ставка</span>
+                </label>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Годин за замовчуванням у день</label>
+                <input id="stDefaultHours" type="number" step="0.5" min="0.5" max="24" value="8" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm tabular-nums focus:bg-white focus:border-teal-600 outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Taxes & Vacation -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 mb-4">Податки та відпускні</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Відсоток податку (%)</label>
+                <input id="stTaxRate" type="number" step="0.1" min="0" max="99" placeholder="30" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm tabular-nums focus:bg-white focus:border-teal-600 outline-none" />
+                <p class="text-[11px] text-slate-400 mt-1">Вкажіть ваш відсоток податку з розрахункового листа</p>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Фіксоване щомісячне утримання</label>
+                <input id="stFixedDeduction" type="number" step="1" min="0" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm tabular-nums focus:bg-white focus:border-teal-600 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">% відпускних (для швидкого розрахунку)</label>
+                <input id="stVacationPct" type="number" step="0.1" min="0" max="100" placeholder="12" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm tabular-nums focus:bg-white focus:border-teal-600 outline-none" />
+              </div>
+              <div class="flex items-center">
+                <label class="inline-flex items-center gap-2.5 text-sm font-medium text-slate-700 cursor-pointer mt-2 sm:mt-5">
+                  <input id="stTaxVacation" type="checkbox" class="w-4 h-4 rounded text-teal-700" />
+                  <span>Оподатковувати відпускні</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Red Days -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 mb-4">Червоні дні (свята та вихідні)</h3>
+            <div class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Календар свят</label>
+                <select id="stHolidayPreset" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium focus:bg-white focus:border-teal-600 outline-none">
+                  <option value="se">Швеція (Röda dagar)</option>
+                  <option value="none">Тільки вихідні + власні</option>
+                </select>
+              </div>
+              <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                <input id="stIncludeSeEve" type="checkbox" class="w-4 h-4 rounded text-teal-700" />
+                <span>Додати передсвяткові дні Швеції (Midsommarafton, Julafton, Nyårsafton)</span>
+              </label>
+              <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                <input id="stWeekendsRed" type="checkbox" class="w-4 h-4 rounded text-teal-700" />
+                <span>Рахувати вихідні (Сб/Нд) як червоні дні</span>
+              </label>
+
+              <div class="pt-3 border-t border-slate-100">
+                <label class="block text-xs font-semibold text-slate-600 mb-2">Оплата в червоний день</label>
+                <div class="space-y-2.5 text-sm">
+                  <label class="flex items-center gap-2.5 cursor-pointer">
+                    <input type="radio" name="redRule" value="normal" class="text-teal-700" />
+                    <span>Звичайна ставка (×1)</span>
+                  </label>
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <label class="flex items-center gap-2.5 cursor-pointer">
+                      <input type="radio" name="redRule" value="multiplier" class="text-teal-700" />
+                      <span>Коефіцієнт ×</span>
+                    </label>
+                    <input id="stRedMultiplier" type="number" step="0.1" min="1" max="5" value="1.5" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-sm tabular-nums" />
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label class="flex items-center gap-2.5 cursor-pointer">
+                      <input type="radio" name="redRule" value="bonus" class="text-teal-700" />
+                      <span>Фіксована доплата +</span>
+                    </label>
+                    <input id="stRedBonusAmount" type="number" step="1" min="0" value="0" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-sm tabular-nums" />
+                    <select id="stRedBonusUnit" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-medium">
+                      <option value="hour">за годину</option>
+                      <option value="day">за день</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Custom Red Days -->
+              <div class="pt-3 border-t border-slate-100">
+                <label class="block text-xs font-semibold text-slate-600 mb-2">Власні червоні дні</label>
+                <div class="flex flex-col sm:flex-row gap-2 mb-2.5">
+                  <input id="customRedDate" type="date" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+                  <input id="customRedTitle" type="text" placeholder="Назва свята / події" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+                  <button id="addCustomRedBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shrink-0">Додати</button>
+                </div>
+                <div id="customRedList" class="space-y-1.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Annual Goal & Privacy -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 mb-4">Ціль та приватність</h3>
+            <div class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Річна ціль годин (необов'язково)</label>
+                <input id="stAnnualGoal" type="number" step="10" min="0" placeholder="Наприклад: 1800" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm tabular-nums focus:bg-white focus:border-teal-600 outline-none" />
+              </div>
+              <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                <input id="stStartBlurred" type="checkbox" class="w-4 h-4 rounded text-teal-700" />
+                <span>Приховувати суми (розмивати) при відкритті додатка</span>
+              </label>
+              <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-sm font-semibold text-slate-800">Локальний PIN-код (4 цифри)</div>
+                  <div id="pinStatusText" class="text-xs text-slate-500">Вимкнено</div>
+                </div>
+                <div class="flex gap-2">
+                  <button id="setupPinBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800">Задати PIN</button>
+                  <button id="disablePinBtn" type="button" class="hidden px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700">Вимкнути</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button id="saveSettingsBtn" class="w-full py-3.5 rounded-2xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition">
+            Зберегти налаштування
+          </button>
+
+          <button id="signOutBtn" class="w-full py-3 rounded-2xl border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-700 text-slate-600 font-semibold text-xs transition">
+            Вийти з акаунта
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- MOBILE BOTTOM TAB BAR -->
+    <nav class="bottom-nav md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 pt-1.5">
+      <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
+        <button data-tab="calendar" class="nav-tab-m flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          <span>Календар</span>
+        </button>
+        <button data-tab="monthly" class="nav-tab-m flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          <span>Помісячно</span>
+        </button>
+        <button data-tab="yearly" class="nav-tab-m flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+          <span>Річний звіт</span>
+        </button>
+        <button data-tab="settings" class="nav-tab-m flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          <span>Налаштув.</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- DAY ENTRY MODAL -->
+  <div id="dayModal" class="hidden fixed inset-0 z-[70] bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="dayModalTitle" class="text-lg font-bold text-slate-900">Запис за день</h3>
+        <button id="closeDayModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-lg">×</button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Дата</label>
+          <input id="dmDate" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold tabular-nums focus:bg-white focus:border-teal-600 outline-none" />
+        </div>
+
+        <!-- Red-day badge + manual override -->
+        <div id="dmRedInfo" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-2">
+          <span>●</span><span id="dmRedInfoText">Червоний день</span>
+        </div>
+        <label class="flex items-center gap-2.5 text-sm font-medium text-slate-700 cursor-pointer">
+          <input id="dmRedOverride" type="checkbox" class="w-4 h-4 rounded text-rose-600" />
+          <span>Червоний день (особлива оплата)</span>
+        </label>
+
+        <!-- Pay Mode Switch -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Тип оплати</label>
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+            <button type="button" id="dmModeHourly" class="py-2 rounded-lg text-xs font-bold transition">За годину</button>
+            <button type="button" id="dmModeDaily" class="py-2 rounded-lg text-xs font-bold transition">За день</button>
+          </div>
+          <p id="dmDailyHint" class="hidden mt-2 text-[11px] text-teal-800 bg-teal-50 border border-teal-100 rounded-xl p-2.5 leading-snug">
+            Коли платять за день — просто введіть <b>8</b> (або іншу кількість годин): години додадуться до місяця й року, а оплата порахується за денною ставкою.
+          </p>
+        </div>
+
+        <!-- Hours input + quick chips -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-semibold text-slate-600">Години</label>
+            <button type="button" id="dmSetDefault8" class="text-[11px] font-semibold text-teal-700 hover:underline">Скинути на 8 год</button>
+          </div>
+          <input id="dmHours" type="number" step="0.5" min="0" max="24" placeholder="8" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-lg font-bold tabular-nums focus:bg-white focus:border-teal-600 outline-none" />
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" data-h="4" class="dm-h-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">4 год</button>
+            <button type="button" data-h="6" class="dm-h-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">6 год</button>
+            <button type="button" data-h="8" class="dm-h-chip px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-xs font-bold text-teal-800 border border-teal-200">8 год</button>
+            <button type="button" data-h="10" class="dm-h-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">10 год</button>
+            <button type="button" data-h="12" class="dm-h-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">12 год</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Своя ставка на цей день (необов.)</label>
+            <input id="dmRateOverride" type="number" step="0.5" min="0" placeholder="За замовчуванням" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm tabular-nums focus:bg-white focus:border-teal-600 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Коментар (необов'язково)</label>
+            <input id="dmNote" type="text" placeholder="Об'єкт / зміна" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-teal-600 outline-none" />
+          </div>
+        </div>
+
+        <!-- Live Preview Strip -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-500">За цей день (брутто / податок):</span>
+            <span class="tabular-nums font-semibold">
+              <span id="dmPrevGross" class="money-val text-slate-800">0 kr</span>
+              <span class="text-slate-400"> / </span>
+              <span id="dmPrevTax" class="money-val text-rose-600">0 kr</span>
+            </span>
+          </div>
+          <div class="flex items-center justify-between text-sm">
+            <span class="font-bold text-slate-800">На руки за день:</span>
+            <span id="dmPrevNet" class="money-val font-extrabold text-teal-700 tabular-nums">0 kr</span>
+          </div>
+          <div id="dmPrevRedNote" class="hidden text-[11px] font-semibold text-rose-600"></div>
+          <div id="dmPrevImpact" class="pt-2 mt-1 border-t border-slate-200 text-[11px] font-semibold text-slate-600 tabular-nums">
+            Після збереження: місяць = 0 год | рік = 0 год
+          </div>
+        </div>
+
+        <div class="flex gap-2.5 pt-1">
+          <button id="dmDeleteBtn" type="button" class="hidden px-4 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-bold transition">Видалити</button>
+          <button id="dmSaveBtn" type="button" class="flex-1 py-3 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold shadow-sm transition">Зберегти день</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VACATION PAY & MONTHLY TAX MODAL -->
+  <div id="vacModal" class="hidden fixed inset-0 z-[75] bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="vacModalTitle" class="text-lg font-bold text-slate-900">Відпускні та податок</h3>
+        <button id="closeVacModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-lg">×</button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Helper calculation -->
+        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2">
+          <div class="text-xs text-amber-900">
+            <div class="font-bold">Швидкий розрахунок (<span id="vacPctLbl">12</span>%)</div>
+            <div class="text-[11px] text-amber-700 mt-0.5">Від основної зарплати брутто цього місяця</div>
+          </div>
+          <button id="vacAutoFillBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0">Підставити</button>
+        </div>
+
+        <!-- Add Entry Form -->
+        <div class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Сума відпускних</label>
+              <input id="vacAmountInput" type="number" step="1" min="0" placeholder="Напр. 2500" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Днів (необов'язк.)</label>
+              <input id="vacDaysInput" type="number" step="0.5" min="0" placeholder="5" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm tabular-nums" />
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <input id="vacNoteInput" type="text" placeholder="Коментар (напр. Відпустка липень)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+            <button id="vacAddBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0">Додати</button>
+          </div>
+        </div>
+
+        <!-- List of vacation entries -->
+        <div id="vacEntriesList" class="space-y-1.5"></div>
+
+        <!-- Monthly Tax Override -->
+        <div class="pt-3 border-t border-slate-100">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Податок за цей місяць (ручне значення)</label>
+          <input id="vacTaxOverrideInput" type="number" step="1" min="0" placeholder="Автоматично за % із налаштувань" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm tabular-nums" />
+          <div class="flex justify-between items-center mt-2">
+            <span class="text-[11px] text-slate-500">Заповнюйте лише якщо розрахунковий лист відрізнявся</span>
+            <button id="vacSaveTaxOverrideBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Зберегти</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION LOGIC -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ---------- CONSTANTS (100% UKRAINIAN) ----------
+    const MONTHS_UA = [
+      "Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень",
+      "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень"
+    ];
+    const MONTHS_SHORT_UA = ["Січ", "Лют", "Бер", "Кві", "Тра", "Чер", "Лип", "Сер", "Вер", "Жов", "Лис", "Гру"];
+    const CURRENCY_SYMBOL = { SEK: "kr", UAH: "₴", EUR: "€", USD: "$" };
+
+    // ---------- HELPERS (LOCAL TIMEZONE, ROUND2) ----------
+    const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+    const pad2 = (n) => String(n).padStart(2, "0");
+
+    function toLocalDateStr(d) {
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    }
+
+    function parseLocalDate(str) {
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function fmtNum(n) {
+      const v = round2(n);
+      if (Number.isInteger(v)) return String(v);
+      return String(v).replace(/(\.\d*?[1-9])0+$/, "$1");
+    }
+
+    function fmtMoney(n) {
+      const sym = CURRENCY_SYMBOL[state.settings.currency] || "kr";
+      const val = Math.round(Number(n) || 0);
+      return `${String(val).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} ${sym}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("opacity-0", "translate-y-4");
+      el.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.remove("opacity-100", "translate-y-0");
+        el.classList.add("opacity-0", "translate-y-4");
+      }, 2400);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // ---------- ANONYMOUS GREGORIAN EASTER & SWEDISH RÖDA DAGAR ----------
+    function getEasterSunday(year) {
+      const a = year % 19;
+      const b = Math.floor(year / 100);
+      const c = year % 100;
+      const d = Math.floor(b / 4);
+      const e = b % 4;
+      const f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4);
+      const k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31); // 3=March, 4=April
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(year, month - 1, day);
+    }
+
+    function addDaysLocal(dt, days) {
+      return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + days);
+    }
+
+    function getSwedishHolidays(year, includeEves = false) {
+      const map = {};
+      const easter = getEasterSunday(year);
+      map[`${year}-01-01`] = "Новий рік";
+      map[`${year}-01-06`] = "Трьох царів (Trettondedag jul)";
+      map[toLocalDateStr(addDaysLocal(easter, -2))] = "Страсна п'ятниця";
+      map[toLocalDateStr(easter)] = "Великдень";
+      map[toLocalDateStr(addDaysLocal(easter, 1))] = "Великодній понеділок";
+      map[`${year}-05-01`] = "1 травня";
+      map[toLocalDateStr(addDaysLocal(easter, 39))] = "Вознесіння";
+      map[toLocalDateStr(addDaysLocal(easter, 49))] = "Трійця";
+      map[`${year}-06-06`] = "Національний день Швеції";
+
+      // Midsummer Day: Saturday between June 20–26
+      for (let d = 20; d <= 26; d++) {
+        const dt = new Date(year, 5, d);
+        if (dt.getDay() === 6) {
+          map[toLocalDateStr(dt)] = "Мідсоммар (Midsommardagen)";
+          if (includeEves) {
+            map[toLocalDateStr(addDaysLocal(dt, -1))] = "Переддень Мідсоммару";
+          }
+          break;
+        }
+      }
+
+      // All Saints' Day: Saturday between Oct 31 – Nov 6
+      for (let i = 0; i <= 6; i++) {
+        const dt = addDaysLocal(new Date(year, 9, 31), i);
+        if (dt.getDay() === 6) {
+          map[toLocalDateStr(dt)] = "День усіх святих";
+          break;
+        }
+      }
+
+      map[`${year}-12-25`] = "Різдво (1-й день)";
+      map[`${year}-12-26`] = "Різдво (2-й день)";
+
+      if (includeEves) {
+        map[`${year}-12-24`] = "Святвечір (Julafton)";
+        map[`${year}-12-31`] = "Переддень Нового року";
+      }
+      return map;
+    }
+
+    function getRedDayInfo(dateStr) {
+      const dt = parseLocalDate(dateStr);
+      const y = dt.getFullYear();
+      const dow = dt.getDay(); // 0=Sun, 6=Sat
+
+      if (state.settings.customRedDays && state.settings.customRedDays[dateStr]) {
+        return { isRed: true, label: state.settings.customRedDays[dateStr] };
+      }
+      if (state.settings.holidayPreset === "se") {
+        const se = getSwedishHolidays(y, !!state.settings.includeSeEve);
+        if (se[dateStr]) return { isRed: true, label: se[dateStr] };
+      }
+      if (state.settings.weekendsRed && (dow === 0 || dow === 6)) {
+        return { isRed: true, label: dow === 6 ? "Субота (вихідний)" : "Неділя (вихідний)" };
+      }
+      return { isRed: false, label: "" };
+    }
+
+    // ---------- STATE & DEFAULTS ----------
+    const todayNow = new Date();
+    const defaultSettings = () => ({
+      currency: "SEK",
+      hourlyRate: 0,
+      dailyRate: 0,
+      linkDailyRate: false,
+      defaultHours: 8,
+      taxRate: 30,
+      taxVacation: true,
+      fixedDeduction: 0,
+      vacationPct: 12,
+      holidayPreset: "se",
+      includeSeEve: false,
+      weekendsRed: true,
+      redRule: "normal", // normal | multiplier | bonus
+      redMultiplier: 1.5,
+      redBonusAmount: 0,
+      redBonusUnit: "hour", // hour | day
+      customRedDays: {}, // { "YYYY-MM-DD": "Назва" }
+      annualGoal: "",
+      startBlurred: false
+    });
+
+    const state = {
+      uid: null,
+      activeTab: "calendar",
+      viewYear: todayNow.getFullYear(),
+      viewMonth: todayNow.getMonth() + 1, // 1..12
+      chartMode: "money", // money | hours
+      privacyMode: false,
+      settings: defaultSettings(),
+      logs: {},      // { "YYYY-MM-DD": { hours, mode: 'hourly'|'daily', rateOverride, isRedOverride, note } }
+      vacations: {}, // { "YYYY-MM": [ { id, amount, days, note } ] }
+      taxOverrides: {} // { "YYYY-MM": number }
+    };
+
+    // ---------- CALCULATION ENGINE ----------
+    function getEffectiveDailyRate() {
+      if (state.settings.linkDailyRate) {
+        return round2((Number(state.settings.hourlyRate) || 0) * (Number(state.settings.defaultHours) || 8));
+      }
+      return Number(state.settings.dailyRate) || 0;
+    }
+
+    function calcDayPay(dateStr, rec) {
+      const hours = Math.max(0, Number(rec.hours) || 0);
+      const mode = rec.mode === "daily" ? "daily" : "hourly";
+      const autoRed = getRedDayInfo(dateStr);
+      const isRed = typeof rec.isRedOverride === "boolean" ? rec.isRedOverride : autoRed.isRed;
+
+      const hasOverride = rec.rateOverride !== "" && rec.rateOverride !== null && rec.rateOverride !== undefined && !isNaN(rec.rateOverride);
+      const baseRate = hasOverride
+        ? Number(rec.rateOverride)
+        : (mode === "daily" ? getEffectiveDailyRate() : (Number(state.settings.hourlyRate) || 0));
+
+      const baseGross = mode === "daily" ? round2(baseRate) : round2(hours * baseRate);
+
+      let redBonus = 0;
+      if (isRed) {
+        if (state.settings.redRule === "multiplier") {
+          const mult = Math.max(1, Number(state.settings.redMultiplier) || 1);
+          redBonus = round2(baseGross * (mult - 1));
+        } else if (state.settings.redRule === "bonus") {
+          const bAmt = Math.max(0, Number(state.settings.redBonusAmount) || 0);
+          redBonus = state.settings.redBonusUnit === "day" ? round2(bAmt) : round2(hours * bAmt);
+        }
+      }
+
+      const totalGross = round2(baseGross + redBonus);
+      const taxPct = Math.max(0, Number(state.settings.taxRate) || 0);
+      const tax = round2(totalGross * (taxPct / 100));
+      const net = round2(totalGross - tax);
+
+      return { hours, mode, isRed, redLabel: autoRed.label, baseGross, redBonus, totalGross, tax, net };
+    }
+
+    function calcMonthSummary(year, month) {
+      const ym = `${year}-${pad2(month)}`;
+      let hours = 0, regularHours = 0, redHours = 0;
+      let days = 0, redDays = 0, hourlyDays = 0, hourlyHours = 0, dailyDays = 0, dailyHours = 0;
+      let baseGross = 0, redBonus = 0;
+
+      Object.keys(state.logs).forEach(dateStr => {
+        if (!dateStr.startsWith(ym + "-")) return;
+        const rec = state.logs[dateStr];
+        if (!rec) return;
+        const p = calcDayPay(dateStr, rec);
+        hours += p.hours;
+        days += 1;
+        if (p.isRed) { redHours += p.hours; redDays += 1; } else { regularHours += p.hours; }
+        if (p.mode === "daily") { dailyDays += 1; dailyHours += p.hours; } else { hourlyDays += 1; hourlyHours += p.hours; }
+        baseGross += p.baseGross;
+        redBonus += p.redBonus;
+      });
+
+      const vacList = Array.isArray(state.vacations[ym]) ? state.vacations[ym] : [];
+      const vacTotal = round2(vacList.reduce((sum, x) => sum + (Number(x.amount) || 0), 0));
+      const totalGross = round2(baseGross + redBonus + vacTotal);
+
+      const taxPct = Math.max(0, Number(state.settings.taxRate) || 0);
+      const fixedDed = Math.max(0, Number(state.settings.fixedDeduction) || 0);
+      const taxableBase = state.settings.taxVacation ? totalGross : round2(baseGross + redBonus);
+      const autoTax = days > 0 || vacTotal > 0 ? round2(taxableBase * (taxPct / 100) + fixedDed) : 0;
+
+      const hasTaxOverride = state.taxOverrides[ym] !== undefined && state.taxOverrides[ym] !== null && state.taxOverrides[ym] !== "";
+      const tax = hasTaxOverride ? round2(Number(state.taxOverrides[ym])) : autoTax;
+      const net = round2(totalGross - tax);
+
+      return {
+        ym, year, month,
+        hours: round2(hours),
+        regularHours: round2(regularHours),
+        redHours: round2(redHours),
+        days, redDays, hourlyDays, hourlyHours: round2(hourlyHours), dailyDays, dailyHours: round2(dailyHours),
+        baseGross: round2(baseGross),
+        redBonus: round2(redBonus),
+        vacTotal,
+        vacList,
+        totalGross,
+        tax,
+        hasTaxOverride,
+        net
+      };
+    }
+
+    function calcYearSummary(year) {
+      const months = [];
+      for (let m = 1; m <= 12; m++) months.push(calcMonthSummary(year, m));
+      const acc = months.reduce((a, m) => ({
+        hours: round2(a.hours + m.hours),
+        regularHours: round2(a.regularHours + m.regularHours),
+        redHours: round2(a.redHours + m.redHours),
+        days: a.days + m.days,
+        redDays: a.redDays + m.redDays,
+        hourlyDays: a.hourlyDays + m.hourlyDays,
+        hourlyHours: round2(a.hourlyHours + m.hourlyHours),
+        dailyDays: a.dailyDays + m.dailyDays,
+        dailyHours: round2(a.dailyHours + m.dailyHours),
+        baseGross: round2(a.baseGross + m.baseGross),
+        redBonus: round2(a.redBonus + m.redBonus),
+        vacTotal: round2(a.vacTotal + m.vacTotal),
+        totalGross: round2(a.totalGross + m.totalGross),
+        tax: round2(a.tax + m.tax),
+        net: round2(a.net + m.net)
+      }), {
+        hours: 0, regularHours: 0, redHours: 0, days: 0, redDays: 0,
+        hourlyDays: 0, hourlyHours: 0, dailyDays: 0, dailyHours: 0,
+        baseGross: 0, redBonus: 0, vacTotal: 0, totalGross: 0, tax: 0, net: 0
+      });
+      return { ...acc, months };
+    }
+
+    // ---------- FIREBASE SETUP ----------
+    const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+    let db = null, auth = null;
+    let unsubscribes = [];
+
+    try {
+      const firebaseConfig = JSON.parse(typeof __firebase_config !== "undefined" ? __firebase_config : "{}");
+      if (firebaseConfig && firebaseConfig.apiKey) {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+      }
+    } catch (e) {
+      console.warn("Firebase config error:", e);
+    }
+
+    function setSyncStatus(text, isErr = false) {
+      const el = document.getElementById("syncStatus");
+      if (!el) return;
+      el.textContent = text;
+      el.className = "text-[11px] font-medium leading-tight truncate " + (isErr ? "text-rose-600" : "text-teal-700");
+    }
+
+    function getUserDocRef(...segments) {
+      return doc(db, "artifacts", appId, "users", state.uid, ...segments);
+    }
+
+    function attachFirestoreListeners() {
+      unsubscribes.forEach(fn => fn());
+      unsubscribes = [];
+      if (!db || !state.uid) return;
+
+      setSyncStatus("Завантаження даних...");
+
+      // Settings doc
+      const settingsRef = getUserDocRef("meta", "settings");
+      unsubscribes.push(onSnapshot(settingsRef, (snap) => {
+        if (snap.exists()) {
+          state.settings = { ...defaultSettings(), ...snap.data() };
+          if (state.settings.startBlurred && !window._blurredInitDone) {
+            state.privacyMode = true;
+            document.body.classList.add("privacy-on");
+            updateEyeIcon();
+            window._blurredInitDone = true;
+          }
+        }
+        renderAll();
+        setSyncStatus("Приватний доступ · синхронізовано");
+      }, (err) => {
+        console.error(err);
+        setSyncStatus("Помилка синхронізації", true);
+      }));
+
+      // Logs collection (each doc id = YYYY-MM-DD)
+      const logsCol = collection(db, "artifacts", appId, "users", state.uid, "logs");
+      unsubscribes.push(onSnapshot(logsCol, (snap) => {
+        const next = {};
+        snap.forEach(d => { next[d.id] = d.data(); });
+        state.logs = next;
+        renderAll();
+      }, (err) => {
+        console.error(err);
+        setSyncStatus("Помилка читання записів", true);
+      }));
+
+      // Vacations & Tax overrides collection (each doc id = YYYY-MM)
+      const monthsCol = collection(db, "artifacts", appId, "users", state.uid, "months");
+      unsubscribes.push(onSnapshot(monthsCol, (snap) => {
+        const vNext = {}, tNext = {};
+        snap.forEach(d => {
+          const data = d.data() || {};
+          if (Array.isArray(data.vacations)) vNext[d.id] = data.vacations;
+          if (data.taxOverride !== undefined && data.taxOverride !== null && data.taxOverride !== "") {
+            tNext[d.id] = data.taxOverride;
+          }
+        });
+        state.vacations = vNext;
+        state.taxOverrides = tNext;
+        renderAll();
+      }, (err) => {
+        console.error(err);
+      }));
+    }
+
+    async function persistSettings() {
+      if (!db || !state.uid) return;
+      try {
+        await setDoc(getUserDocRef("meta", "settings"), state.settings);
+      } catch (e) {
+        console.error(e);
+        showToast("Помилка збереження налаштувань");
+      }
+    }
+
+    async function persistDayLog(dateStr, data) {
+      if (!db || !state.uid) return;
+      try {
+        await setDoc(getUserDocRef("logs", dateStr), data);
+      } catch (e) {
+        console.error(e);
+        showToast("Помилка збереження дня");
+      }
+    }
+
+    async function removeDayLog(dateStr) {
+      if (!db || !state.uid) return;
+      try {
+        await deleteDoc(getUserDocRef("logs", dateStr));
+      } catch (e) {
+        console.error(e);
+        showToast("Помилка видалення");
+      }
+    }
+
+    async function persistMonthMeta(ym) {
+      if (!db || !state.uid) return;
+      try {
+        const payload = {
+          vacations: Array.isArray(state.vacations[ym]) ? state.vacations[ym] : [],
+          taxOverride: (state.taxOverrides[ym] !== undefined && state.taxOverrides[ym] !== "") ? Number(state.taxOverrides[ym]) : null
+        };
+        await setDoc(getUserDocRef("months", ym), payload);
+      } catch (e) {
+        console.error(e);
+        showToast("Помилка збереження місяця");
+      }
+    }
+
+    // ---------- AUTH FLOW ----------
+    async function initAuth() {
+      if (!auth) {
+        // Fallback if Firebase isn't injected
+        document.getElementById("authScreen").classList.add("hidden");
+        document.getElementById("appShell").classList.remove("hidden");
+        setSyncStatus("Локальний режим");
+        renderAll();
+        return;
+      }
+
+      if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+        try {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } catch (e) {
+          console.warn("Custom token failed, falling back to anonymous:", e);
+          await signInAnonymously(auth).catch(() => {});
+        }
+      }
+
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          state.uid = user.uid;
+          document.getElementById("authScreen").classList.add("hidden");
+          checkPinLockOnOpen();
+          attachFirestoreListeners();
+        } else {
+          state.uid = null;
+          unsubscribes.forEach(fn => fn());
+          unsubscribes = [];
+          document.getElementById("appShell").classList.add("hidden");
+          document.getElementById("authScreen").classList.remove("hidden");
+        }
+      });
+    }
+
+    document.getElementById("btnSignInAnon").addEventListener("click", async () => {
+      const errEl = document.getElementById("authError");
+      errEl.classList.add("hidden");
+      try {
+        await signInAnonymously(auth);
+      } catch (e) {
+        errEl.textContent = "Не вдалося увійти. Спробуйте ще раз.";
+        errEl.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("signOutBtn").addEventListener("click", async () => {
+      if (!auth) return;
+      try { await signOut(auth); } catch (e) {}
+    });
+
+    // ---------- LOCAL 4-DIGIT PIN LOCK ----------
+    const PIN_KEY = "miy_oblik_pin_v1";
+    let pinBuffer = "";
+    let pinSettingMode = false;
+
+    function getSavedPin() {
+      try { return localStorage.getItem(PIN_KEY) || ""; } catch { return ""; }
+    }
+
+    function updatePinUI() {
+      const saved = getSavedPin();
+      const statusEl = document.getElementById("pinStatusText");
+      const disableBtn = document.getElementById("disablePinBtn");
+      if (saved) {
+        statusEl.textContent = "Увімкнено (запитується при відкритті)";
+        disableBtn.classList.remove("hidden");
+      } else {
+        statusEl.textContent = "Вимкнено";
+        disableBtn.classList.add("hidden");
+      }
+    }
+
+    function checkPinLockOnOpen() {
+      const saved = getSavedPin();
+      updatePinUI();
+      if (saved && saved.length === 4) {
+        pinBuffer = "";
+        pinSettingMode = false;
+        renderPinDots();
+        document.getElementById("pinErr").textContent = "";
+        document.getElementById("pinOverlay").classList.remove("hidden");
+        document.getElementById("appShell").classList.add("hidden");
+      } else {
+        document.getElementById("pinOverlay").classList.add("hidden");
+        document.getElementById("appShell").classList.remove("hidden");
+      }
+    }
+
+    function renderPinDots() {
+      const dots = document.querySelectorAll("#pinDots span");
+      dots.forEach((d, idx) => {
+        if (idx < pinBuffer.length) {
+          d.classList.add("bg-teal-600", "border-teal-600");
+          d.classList.remove("border-slate-300", "bg-transparent");
+        } else {
+          d.classList.remove("bg-teal-600", "border-teal-600");
+          d.classList.add("border-slate-300", "bg-transparent");
+        }
+      });
+    }
+
+    document.querySelectorAll(".pin-key").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (pinBuffer.length >= 4) return;
+        pinBuffer += btn.dataset.pin;
+        renderPinDots();
+        if (pinBuffer.length === 4) {
+          if (pinSettingMode) {
+            try { localStorage.setItem(PIN_KEY, pinBuffer); } catch {}
+            pinSettingMode = false;
+            pinBuffer = "";
+            document.getElementById("pinOverlay").classList.add("hidden");
+            document.getElementById("appShell").classList.remove("hidden");
+            updatePinUI();
+            showToast("PIN-код встановлено ✓");
+          } else {
+            if (pinBuffer === getSavedPin()) {
+              pinBuffer = "";
+              document.getElementById("pinOverlay").classList.add("hidden");
+              document.getElementById("appShell").classList.remove("hidden");
+            } else {
+              document.getElementById("pinErr").textContent = "Невірний PIN-код";
+              setTimeout(() => { pinBuffer = ""; renderPinDots(); }, 350);
+            }
+          }
+        }
+      });
+    });
+
+    document.getElementById("pinBackBtn").addEventListener("click", () => {
+      pinBuffer = pinBuffer.slice(0, -1);
+      renderPinDots();
+    });
+
+    document.getElementById("pinResetBtn").addEventListener("click", () => {
+      try { localStorage.removeItem(PIN_KEY); } catch {}
+      pinBuffer = "";
+      document.getElementById("pinOverlay").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      updatePinUI();
+      showToast("PIN-код скинуто");
+    });
+
+    document.getElementById("setupPinBtn").addEventListener("click", () => {
+      pinBuffer = "";
+      pinSettingMode = true;
+      renderPinDots();
+      document.getElementById("pinErr").textContent = "Введіть новий 4-значний PIN";
+      document.getElementById("pinOverlay").classList.remove("hidden");
+    });
+
+    document.getElementById("disablePinBtn").addEventListener("click", () => {
+      try { localStorage.removeItem(PIN_KEY); } catch {}
+      updatePinUI();
+      showToast("PIN-код вимкнено");
+    });
+
+    // ---------- PRIVACY MODE ----------
+    function updateEyeIcon() {
+      const icon = document.getElementById("eyeIcon");
+      if (state.privacyMode) {
+        icon.innerHTML = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>`;
+      } else {
+        icon.innerHTML = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>`;
+      }
+    }
+
+    document.getElementById("privacyToggleBtn").addEventListener("click", () => {
+      state.privacyMode = !state.privacyMode;
+      document.body.classList.toggle("privacy-on", state.privacyMode);
+      updateEyeIcon();
+    });
+
+    // ---------- NAVIGATION ----------
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll(".tab-view").forEach(el => el.classList.toggle("hidden", el.id !== `tab-${tab}`));
+      document.querySelectorAll(".nav-tab").forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.className = "nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition " + (active ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900");
+      });
+      document.querySelectorAll(".nav-tab-m").forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.className = "nav-tab-m flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold " + (active ? "text-teal-700 bg-teal-50/70" : "text-slate-500");
+      });
+      if (tab === "settings") fillSettingsForm();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    document.querySelectorAll(".nav-tab, .nav-tab-m").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById("goSettingsBtn").addEventListener("click", () => switchTab("settings"));
+
+    // ---------- RENDER ALL ----------
+    function renderAll() {
+      const setupNeeded = (Number(state.settings.hourlyRate) || 0) <= 0 && (Number(state.settings.dailyRate) || 0) <= 0;
+      document.getElementById("setupBanner").classList.toggle("hidden", !setupNeeded || state.activeTab === "settings");
+
+      if (state.activeTab === "calendar") renderCalendarTab();
+      if (state.activeTab === "monthly") renderMonthlyTab();
+      if (state.activeTab === "yearly") renderYearlyTab();
+    }
+
+    // ---------- RENDER: CALENDAR ----------
+    function renderCalendarTab() {
+      const y = state.viewYear, m = state.viewMonth;
+      document.getElementById("calMonthTitle").textContent = `${MONTHS_UA[m - 1]} ${y}`;
+      document.getElementById("cardYearLabel").textContent = `Годин за рік (${y})`;
+
+      const mSum = calcMonthSummary(y, m);
+      const ySum = calcYearSummary(y);
+
+      document.getElementById("cardYearHours").textContent = `${fmtNum(ySum.hours)} год`;
+      document.getElementById("cardYearSub").textContent = `${ySum.days} роб. днів · ${fmtNum(ySum.redHours)} год у червоні дні`;
+
+      document.getElementById("cardMonthHours").textContent = `${fmtNum(mSum.hours)} год`;
+      document.getElementById("cardMonthDaysBadge").textContent = `${mSum.days} днів`;
+      document.getElementById("cardMonthSub").textContent = `Звичайні: ${fmtNum(mSum.regularHours)} · Червоні: ${fmtNum(mSum.redHours)} год`;
+
+      document.getElementById("cardMonthNet").textContent = fmtMoney(mSum.net);
+      document.getElementById("cardMonthGross").textContent = fmtMoney(mSum.totalGross);
+      document.getElementById("cardMonthTax").textContent = fmtMoney(mSum.tax);
+      if (mSum.vacTotal > 0) {
+        document.getElementById("cardMonthVacWrap").classList.remove("hidden");
+        document.getElementById("cardMonthVac").textContent = fmtMoney(mSum.vacTotal);
+      } else {
+        document.getElementById("cardMonthVacWrap").classList.add("hidden");
+      }
+
+      // Grid
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
+      const firstDay = new Date(y, m - 1, 1);
+      const startWeekday = (firstDay.getDay() + 6) % 7; // Mon=0 .. Sun=6
+      const totalDays = new Date(y, m, 0).getDate();
+      const todayStr = toLocalDateStr(new Date());
+
+      for (let i = 0; i < startWeekday; i++) {
+        const empty = document.createElement("div");
+        empty.className = "min-h-[58px] sm:min-h-[72px] rounded-xl bg-slate-50/60";
+        grid.appendChild(empty);
+      }
+
+      for (let d = 1; d <= totalDays; d++) {
+        const dateStr = `${y}-${pad2(m)}-${pad2(d)}`;
+        const red = getRedDayInfo(dateStr);
+        const rec = state.logs[dateStr];
+        const isToday = dateStr === todayStr;
+
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = `relative min-h-[58px] sm:min-h-[72px] rounded-xl p-1.5 text-left flex flex-col justify-between border transition active:scale-[0.97] ${
+          red.isRed
+            ? "bg-rose-50/80 border-rose-200 hover:bg-rose-100/70"
+            : "bg-white border-slate-200 hover:bg-slate-50"
+        } ${isToday ? "ring-2 ring-teal-600 ring-offset-1" : ""}`;
+
+        let badgeHtml = "";
+        if (rec) {
+          const p = calcDayPay(dateStr, rec);
+          badgeHtml = `
+            <div class="w-full">
+              <div class="text-[10px] sm:text-[11px] font-bold px-1.5 py-0.5 rounded-md tabular-nums inline-block ${
+                p.isRed ? "bg-rose-600 text-white" : "bg-teal-700 text-white"
+              }">${fmtNum(p.hours)} год</div>
+              ${p.mode === "daily" ? `<div class="text-[9px] font-bold text-slate-700 mt-0.5 leading-none">День</div>` : ""}
+            </div>`;
+        } else if (red.label && !red.label.includes("вихідний")) {
+          badgeHtml = `<div class="text-[9px] leading-tight text-rose-600 font-medium line-clamp-2">${escapeHtml(red.label)}</div>`;
+        }
+
+        cell.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="text-xs sm:text-sm font-bold tabular-nums ${red.isRed ? "text-rose-700" : "text-slate-800"}">${d}</span>
+            ${red.isRed ? `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>` : ""}
+          </div>
+          ${badgeHtml}
+        `;
+        cell.addEventListener("click", () => openDayModal(dateStr));
+        grid.appendChild(cell);
+      }
+
+      // Chronological list
+      const ym = `${y}-${pad2(m)}`;
+      const monthKeys = Object.keys(state.logs).filter(k => k.startsWith(ym + "-")).sort((a, b) => b.localeCompare(a));
+      document.getElementById("monthLogCount").textContent = `${monthKeys.length} записів`;
+
+      const listEl = document.getElementById("monthShiftsList");
+      if (monthKeys.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-8 text-center">
+            <div class="text-sm font-semibold text-slate-700">За ${MONTHS_UA[m - 1].toLowerCase()} ${y} ще немає записів</div>
+            <div class="text-xs text-slate-400 mt-1">Натисніть «+ Додати день» або будь-яку дату в календарі</div>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = monthKeys.map(dateStr => {
+        const rec = state.logs[dateStr];
+        const p = calcDayPay(dateStr, rec);
+        const dt = parseLocalDate(dateStr);
+        return `
+          <div class="py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 cursor-pointer flex-1" data-edit-date="${dateStr}">
+              <div class="w-10 h-10 rounded-xl flex flex-col items-center justify-center shrink-0 ${p.isRed ? "bg-rose-50 text-rose-700 border border-rose-200" : "bg-teal-50 text-teal-800 border border-teal-100"}">
+                <span class="text-sm font-extrabold leading-none tabular-nums">${dt.getDate()}</span>
+                <span class="text-[9px] font-semibold mt-0.5">${MONTHS_SHORT_UA[dt.getMonth()]}</span>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-sm font-bold text-slate-900 tabular-nums">${fmtNum(p.hours)} год</span>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${p.mode === "daily" ? "За день" : "За годину"}</span>
+                  ${p.isRed ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">Червоний</span>` : ""}
+                </div>
+                ${rec.note ? `<div class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(rec.note)}</div>` : ""}
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="money-val text-sm font-bold text-teal-700 tabular-nums">${fmtMoney(p.net)}</div>
+              <div class="money-val text-[11px] text-slate-400 tabular-nums">брутто ${fmtMoney(p.totalGross)}</div>
+            </div>
+            <button data-del-date="${dateStr}" title="Видалити" class="w-8 h-8 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center shrink-0">×</button>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-edit-date]").forEach(el => el.addEventListener("click", () => openDayModal(el.dataset.editDate)));
+      listEl.querySelectorAll("[data-del-date]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await removeDayLog(btn.dataset.delDate);
+          showToast("Запис видалено");
+        });
+      });
+    }
+
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      state.viewMonth--;
+      if (state.viewMonth < 1) { state.viewMonth = 12; state.viewYear--; }
+      renderCalendarTab();
+    });
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      state.viewMonth++;
+      if (state.viewMonth > 12) { state.viewMonth = 1; state.viewYear++; }
+      renderCalendarTab();
+    });
+    document.getElementById("todayQuickBtn").addEventListener("click", () => {
+      const n = new Date();
+      state.viewYear = n.getFullYear();
+      state.viewMonth = n.getMonth() + 1;
+      renderCalendarTab();
+    });
+
+    // ---------- RENDER: MONTHLY BREAKDOWN ----------
+    function renderMonthlyTab() {
+      const y = state.viewYear;
+      document.getElementById("monthlyYearTitle").textContent = `${y} рік`;
+      const ySum = calcYearSummary(y);
+
+      renderMonthlyChart(ySum.months);
+
+      const listEl = document.getElementById("monthlyBreakdownList");
+      listEl.innerHTML = ySum.months.map(m => `
+        <div class="px-4 py-3 hover:bg-slate-50/70 transition">
+          <!-- Desktop Row -->
+          <div class="hidden lg:grid grid-cols-12 gap-2 items-center text-sm">
+            <div class="col-span-2 font-bold text-slate-900">
+              ${MONTHS_UA[m.month - 1]}
+              <span class="block text-[11px] font-medium text-slate-400">${m.days} дн.${m.redDays ? ` · ${m.redDays} черв.` : ""}</span>
+            </div>
+            <div class="col-span-1 text-right font-semibold tabular-nums">${fmtNum(m.hours)}</div>
+            <div class="col-span-1 text-right money-val tabular-nums text-slate-700">${fmtMoney(m.baseGross)}</div>
+            <div class="col-span-1 text-right money-val tabular-nums text-rose-600">${m.redBonus > 0 ? fmtMoney(m.redBonus) : "—"}</div>
+            <div class="col-span-2 text-center">
+              <button data-vac-ym="${m.ym}" data-vac-name="${MONTHS_UA[m.month - 1]} ${y}" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                m.vacTotal > 0 ? "bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+              }">
+                ${m.vacTotal > 0 ? `<span class="money-val">${fmtMoney(m.vacTotal)}</span>` : "+ Відпускні"}
+              </button>
+            </div>
+            <div class="col-span-1 text-right money-val font-semibold tabular-nums">${fmtMoney(m.totalGross)}</div>
+            <div class="col-span-2 text-right money-val tabular-nums text-rose-600">
+              ${fmtMoney(m.tax)} ${m.hasTaxOverride ? `<span class="text-[10px] font-bold text-slate-500">(руч.)</span>` : ""}
+            </div>
+            <div class="col-span-2 text-right money-val font-extrabold text-teal-700 tabular-nums">${fmtMoney(m.net)}</div>
+          </div>
+
+          <!-- Mobile Card -->
+          <div class="lg:hidden">
+            <div class="flex items-center justify-between mb-1.5">
+              <div>
+                <span class="font-bold text-slate-900">${MONTHS_UA[m.month - 1]}</span>
+                <span class="text-xs text-slate-500 ml-1.5 tabular-nums">${fmtNum(m.hours)} год · ${m.days} дн.</span>
+              </div>
+              <div class="money-val text-base font-extrabold text-teal-700 tabular-nums">${fmtMoney(m.net)}</div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <div class="flex flex-wrap gap-x-2.5 gap-y-0.5 tabular-nums">
+                <span>Брутто: <b class="money-val text-slate-700">${fmtMoney(m.totalGross)}</b></span>
+                <span>Податок: <b class="money-val text-rose-600">${fmtMoney(m.tax)}</b></span>
+                ${m.redBonus > 0 ? `<span>Черв: <b class="money-val text-rose-600">+${fmtMoney(m.redBonus)}</b></span>` : ""}
+              </div>
+              <button data-vac-ym="${m.ym}" data-vac-name="${MONTHS_UA[m.month - 1]} ${y}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${
+                m.vacTotal > 0 ? "bg-amber-50 text-amber-700 border border-amber-200" : "bg-slate-100 text-slate-700"
+              }">
+                ${m.vacTotal > 0 ? `Відпускні: <span class="money-val">${fmtMoney(m.vacTotal)}</span>` : "+ Відпускні"}
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      listEl.querySelectorAll("[data-vac-ym]").forEach(btn => {
+        btn.addEventListener("click", () => openVacModal(btn.dataset.vacYm, btn.dataset.vacName));
+      });
+
+      document.getElementById("monthlyTotalsFooter").innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+          <div>
+            <div class="font-bold">Підсумок за ${y} рік</div>
+            <div class="text-slate-300 tabular-nums">${fmtNum(ySum.hours)} год · ${ySum.days} роб. днів</div>
+          </div>
+          <div class="flex flex-wrap gap-x-4 gap-y-1 tabular-nums">
+            <span>Брутто: <b class="money-val">${fmtMoney(ySum.totalGross)}</b></span>
+            <span>Відпускні: <b class="money-val text-amber-300">${fmtMoney(ySum.vacTotal)}</b></span>
+            <span>Податок: <b class="money-val text-rose-300">${fmtMoney(ySum.tax)}</b></span>
+            <span>На руки: <b class="money-val text-teal-300 text-base">${fmtMoney(ySum.net)}</b></span>
+          </div>
+        </div>`;
+    }
+
+    function renderMonthlyChart(months) {
+      const wrap = document.getElementById("monthlyChartWrap");
+      const legend = document.getElementById("chartLegend");
+      const isMoney = state.chartMode === "money";
+      legend.classList.toggle("hidden", !isMoney);
+
+      const maxVal = Math.max(
+        1,
+        ...months.map(m => isMoney ? (m.net + m.tax) : m.hours)
+      );
+
+      const w = 640, h = 190, padB = 26, padT = 12, barW = 30, gap = 22;
+      const chartH = h - padB - padT;
+
+      const bars = months.map((m, idx) => {
+        const x = 16 + idx * (barW + gap);
+        if (isMoney) {
+          const totalH = (m.totalGross / maxVal) * chartH;
+          const netH = (m.net / maxVal) * chartH;
+          const vacH = (m.vacTotal / maxVal) * chartH;
+          const taxH = (m.tax / maxVal) * chartH;
+          const yNet = padT + chartH - netH;
+          const yVac = Math.max(padT, yNet - vacH);
+          const yTax = Math.max(padT, yVac - taxH);
+          return `
+            <g>
+              <rect x="${x}" y="${yNet}" width="${barW}" height="${Math.max(0, netH)}" rx="4" fill="#0f766e" />
+              ${m.vacTotal > 0 ? `<rect x="${x}" y="${yVac}" width="${barW}" height="${Math.max(0, vacH)}" rx="3" fill="#d97706" />` : ""}
+              ${m.tax > 0 ? `<rect x="${x}" y="${yTax}" width="${barW}" height="${Math.max(0, taxH)}" rx="3" fill="#e11d48" opacity="0.85" />` : ""}
+              <text x="${x + barW / 2}" y="${h - 7}" text-anchor="middle" font-size="11" fill="#64748b" font-weight="600">${MONTHS_SHORT_UA[idx]}</text>
+            </g>`;
+        } else {
+          const hh = (m.hours / maxVal) * chartH;
+          const yy = padT + chartH - hh;
+          return `
+            <g>
+              <rect x="${x}" y="${yy}" width="${barW}" height="${Math.max(0, hh)}" rx="5" fill="#0f766e" />
+              ${m.hours > 0 ? `<text x="${x + barW / 2}" y="${yy - 4}" text-anchor="middle" font-size="9" fill="#0f766e" font-weight="700">${fmtNum(m.hours)}</text>` : ""}
+              <text x="${x + barW / 2}" y="${h - 7}" text-anchor="middle" font-size="11" fill="#64748b" font-weight="600">${MONTHS_SHORT_UA[idx]}</text>
+            </g>`;
+        }
+      }).join("");
+
+      wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[500px] h-auto ${isMoney ? "money-val" : ""}">${bars}</svg>`;
+    }
+
+    document.getElementById("chartModeMoney").addEventListener("click", () => {
+      state.chartMode = "money";
+      document.getElementById("chartModeMoney").className = "px-2.5 py-1 rounded-md bg-white shadow-sm text-slate-900";
+      document.getElementById("chartModeHours").className = "px-2.5 py-1 rounded-md text-slate-500";
+      renderMonthlyTab();
+    });
+    document.getElementById("chartModeHours").addEventListener("click", () => {
+      state.chartMode = "hours";
+      document.getElementById("chartModeHours").className = "px-2.5 py-1 rounded-md bg-white shadow-sm text-slate-900";
+      document.getElementById("chartModeMoney").className = "px-2.5 py-1 rounded-md text-slate-500";
+      renderMonthlyTab();
+    });
+    document.getElementById("mPrevYearBtn").addEventListener("click", () => { state.viewYear--; renderMonthlyTab(); });
+    document.getElementById("mNextYearBtn").addEventListener("click", () => { state.viewYear++; renderMonthlyTab(); });
+
+    // ---------- RENDER: YEARLY REPORT ----------
+    function renderYearlyTab() {
+      const y = state.viewYear;
+      document.getElementById("yearlyTitle").textContent = `Річний звіт ${y}`;
+      const ySum = calcYearSummary(y);
+
+      document.getElementById("yrHeroHours").textContent = `${fmtNum(ySum.hours)} год`;
+      document.getElementById("yrDays").textContent = String(ySum.days);
+      const activeMonths = ySum.months.filter(m => m.hours > 0).length || 1;
+      document.getElementById("yrAvgMonth").textContent = `${fmtNum(ySum.hours / activeMonths)} год`;
+      document.getElementById("yrAvgDay").textContent = `${ySum.days > 0 ? fmtNum(ySum.hours / ySum.days) : "0"} год`;
+      document.getElementById("yrRedDays").textContent = String(ySum.redDays);
+
+      const goal = Number(state.settings.annualGoal) || 0;
+      const gWrap = document.getElementById("yrGoalWrap");
+      if (goal > 0) {
+        gWrap.classList.remove("hidden");
+        const pct = Math.min(100, Math.round((ySum.hours / goal) * 100));
+        document.getElementById("yrGoalText").textContent = `${fmtNum(ySum.hours)} / ${fmtNum(goal)} год (${pct}%)`;
+        document.getElementById("yrGoalBar").style.width = `${pct}%`;
+      } else {
+        gWrap.classList.add("hidden");
+      }
+
+      document.getElementById("yrFinBase").textContent = fmtMoney(ySum.baseGross);
+      document.getElementById("yrFinRed").textContent = fmtMoney(ySum.redBonus);
+      document.getElementById("yrFinVac").textContent = fmtMoney(ySum.vacTotal);
+      document.getElementById("yrFinGross").textContent = fmtMoney(ySum.totalGross);
+      document.getElementById("yrFinTax").textContent = fmtMoney(ySum.tax);
+      document.getElementById("yrFinNet").textContent = fmtMoney(ySum.net);
+
+      document.getElementById("yrSplitHourly").textContent = `${ySum.hourlyDays} дн. · ${fmtNum(ySum.hourlyHours)} год`;
+      document.getElementById("yrSplitDaily").textContent = `${ySum.dailyDays} дн. · ${fmtNum(ySum.dailyHours)} год`;
+    }
+
+    document.getElementById("yPrevYearBtn").addEventListener("click", () => { state.viewYear--; renderYearlyTab(); });
+    document.getElementById("yNextYearBtn").addEventListener("click", () => { state.viewYear++; renderYearlyTab(); });
+
+    // ---------- EXPORT & IMPORT ----------
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const y = state.viewYear;
+      const header = ["Дата", "Години", "Тип", "Червоний день", "Брутто", "Податок", "На руки", "Коментар"];
+      const rows = [header.join(";")];
+      Object.keys(state.logs).filter(k => k.startsWith(y + "-")).sort().forEach(dateStr => {
+        const rec = state.logs[dateStr];
+        const p = calcDayPay(dateStr, rec);
+        rows.push([
+          dateStr,
+          String(p.hours).replace(".", ","),
+          p.mode === "daily" ? "За день" : "За годину",
+          p.isRed ? "Так" : "Ні",
+          String(p.totalGross).replace(".", ","),
+          String(p.tax).replace(".", ","),
+          String(p.net).replace(".", ","),
+          `"${String(rec.note || "").replace(/"/g, '""')}"`
+        ].join(";"));
+      });
+      const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `miy_oblik_${y}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("CSV експортовано ✓");
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const backup = {
+        version: 1,
+        exportedAt: toLocalDateStr(new Date()),
+        settings: state.settings,
+        logs: state.logs,
+        vacations: state.vacations,
+        taxOverrides: state.taxOverrides
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `miy_oblik_backup_${toLocalDateStr(new Date())}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Резервну копію JSON збережено ✓");
+    });
+
+    document.getElementById("importJsonBtn").addEventListener("click", () => document.getElementById("importJsonInput").click());
+    document.getElementById("importJsonInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (data.settings) {
+          state.settings = { ...defaultSettings(), ...data.settings };
+          await persistSettings();
+        }
+        if (data.logs && typeof data.logs === "object") {
+          for (const [k, v] of Object.entries(data.logs)) {
+            state.logs[k] = v;
+            await persistDayLog(k, v);
+          }
+        }
+        if (data.vacations || data.taxOverrides) {
+          const allYms = new Set([...Object.keys(data.vacations || {}), ...Object.keys(data.taxOverrides || {})]);
+          for (const ym of allYms) {
+            if (data.vacations?.[ym]) state.vacations[ym] = data.vacations[ym];
+            if (data.taxOverrides?.[ym] !== undefined) state.taxOverrides[ym] = data.taxOverrides[ym];
+            await persistMonthMeta(ym);
+          }
+        }
+        renderAll();
+        showToast("Дані успішно імпортовано ✓");
+      } catch (err) {
+        showToast("Помилка: некоректний JSON-файл");
+      }
+      e.target.value = "";
+    });
+
+    // ---------- DAY ENTRY MODAL ----------
+    let dmMode = "hourly";
+    let dmOriginalDate = null;
+
+    function setDmMode(mode) {
+      dmMode = mode === "daily" ? "daily" : "hourly";
+      const hBtn = document.getElementById("dmModeHourly");
+      const dBtn = document.getElementById("dmModeDaily");
+      if (dmMode === "hourly") {
+        hBtn.className = "py-2 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm";
+        dBtn.className = "py-2 rounded-lg text-xs font-bold transition text-slate-500";
+        document.getElementById("dmDailyHint").classList.add("hidden");
+      } else {
+        dBtn.className = "py-2 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm";
+        hBtn.className = "py-2 rounded-lg text-xs font-bold transition text-slate-500";
+        document.getElementById("dmDailyHint").classList.remove("hidden");
+      }
+      updateDayModalPreview();
+    }
+
+    function openDayModal(dateStr) {
+      const targetDate = dateStr || toLocalDateStr(new Date());
+      dmOriginalDate = state.logs[targetDate] ? targetDate : null;
+      const existing = state.logs[targetDate];
+
+      document.getElementById("dmDate").value = targetDate;
+      document.getElementById("dayModalTitle").textContent = existing ? "Редагувати день" : "Додати день";
+      document.getElementById("dmDeleteBtn").classList.toggle("hidden", !existing);
+
+      const redInfo = getRedDayInfo(targetDate);
+      const redBox = document.getElementById("dmRedInfo");
+      if (redInfo.isRed) {
+        redBox.classList.remove("hidden");
+        document.getElementById("dmRedInfoText").textContent = `Червоний день: ${redInfo.label}`;
+      } else {
+        redBox.classList.add("hidden");
+      }
+
+      document.getElementById("dmRedOverride").checked = existing
+        ? (typeof existing.isRedOverride === "boolean" ? existing.isRedOverride : redInfo.isRed)
+        : redInfo.isRed;
+
+      document.getElementById("dmHours").value = existing ? existing.hours : (state.settings.defaultHours || 8);
+      document.getElementById("dmRateOverride").value = existing && existing.rateOverride !== undefined && existing.rateOverride !== "" ? existing.rateOverride : "";
+      document.getElementById("dmNote").value = existing ? (existing.note || "") : "";
+      setDmMode(existing ? existing.mode : "hourly");
+
+      document.getElementById("dayModal").classList.remove("hidden");
+      updateDayModalPreview();
+    }
+
+    function updateDayModalPreview() {
+      const dateStr = document.getElementById("dmDate").value || toLocalDateStr(new Date());
+      const hours = Math.max(0, Number(document.getElementById("dmHours").value) || 0);
+      const rateOverride = document.getElementById("dmRateOverride").value.trim();
+      const isRedOverride = document.getElementById("dmRedOverride").checked;
+
+      const p = calcDayPay(dateStr, { hours, mode: dmMode, rateOverride, isRedOverride });
+      document.getElementById("dmPrevGross").textContent = fmtMoney(p.totalGross);
+      document.getElementById("dmPrevTax").textContent = fmtMoney(p.tax);
+      document.getElementById("dmPrevNet").textContent = fmtMoney(p.net);
+
+      const redNote = document.getElementById("dmPrevRedNote");
+      if (p.isRed && p.redBonus > 0) {
+        redNote.classList.remove("hidden");
+        redNote.textContent = `Включає доплату за червоний день: +${fmtMoney(p.redBonus)}`;
+      } else {
+        redNote.classList.add("hidden");
+      }
+
+      // Real-time impact on month & year
+      const dt = parseLocalDate(dateStr);
+      const prevRec = state.logs[dateStr];
+      const prevHours = prevRec ? (Number(prevRec.hours) || 0) : 0;
+      const mSum = calcMonthSummary(dt.getFullYear(), dt.getMonth() + 1);
+      const ySum = calcYearSummary(dt.getFullYear());
+      const newMonthH = round2(mSum.hours - prevHours + hours);
+      const newYearH = round2(ySum.hours - prevHours + hours);
+      document.getElementById("dmPrevImpact").textContent = `Після збереження: місяць = ${fmtNum(newMonthH)} год | рік = ${fmtNum(newYearH)} год`;
+    }
+
+    document.getElementById("headerAddBtn").addEventListener("click", () => openDayModal());
+    document.getElementById("mobileAddDayBtn").addEventListener("click", () => openDayModal());
+    document.getElementById("closeDayModal").addEventListener("click", () => document.getElementById("dayModal").classList.add("hidden"));
+    document.getElementById("dayModal").addEventListener("click", (e) => { if (e.target.id === "dayModal") e.target.classList.add("hidden"); });
+
+    document.getElementById("dmModeHourly").addEventListener("click", () => setDmMode("hourly"));
+    document.getElementById("dmModeDaily").addEventListener("click", () => setDmMode("daily"));
+    document.getElementById("dmSetDefault8").addEventListener("click", () => {
+      document.getElementById("dmHours").value = state.settings.defaultHours || 8;
+      updateDayModalPreview();
+    });
+    document.querySelectorAll(".dm-h-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("dmHours").value = btn.dataset.h;
+        updateDayModalPreview();
+      });
+    });
+
+    ["dmHours", "dmRateOverride", "dmRedOverride"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateDayModalPreview);
+      document.getElementById(id).addEventListener("change", updateDayModalPreview);
+    });
+    document.getElementById("dmDate").addEventListener("change", () => {
+      const ds = document.getElementById("dmDate").value;
+      if (!ds) return;
+      const ri = getRedDayInfo(ds);
+      const redBox = document.getElementById("dmRedInfo");
+      if (ri.isRed) {
+        redBox.classList.remove("hidden");
+        document.getElementById("dmRedInfoText").textContent = `Червоний день: ${ri.label}`;
+      } else {
+        redBox.classList.add("hidden");
+      }
+      document.getElementById("dmRedOverride").checked = ri.isRed;
+      updateDayModalPreview();
+    });
+
+    document.getElementById("dmSaveBtn").addEventListener("click", async () => {
+      const dateStr = document.getElementById("dmDate").value;
+      if (!dateStr) { showToast("Оберіть дату"); return; }
+      const hours = round2(Math.max(0, Number(document.getElementById("dmHours").value) || 0));
+      const rateOverrideRaw = document.getElementById("dmRateOverride").value.trim();
+      const payload = {
+        hours,
+        mode: dmMode,
+        rateOverride: rateOverrideRaw === "" ? "" : Number(rateOverrideRaw),
+        isRedOverride: document.getElementById("dmRedOverride").checked,
+        note: document.getElementById("dmNote").value.trim()
+      };
+      if (dmOriginalDate && dmOriginalDate !== dateStr) {
+        delete state.logs[dmOriginalDate];
+        await removeDayLog(dmOriginalDate);
+      }
+      state.logs[dateStr] = payload;
+      await persistDayLog(dateStr, payload);
+      const dt = parseLocalDate(dateStr);
+      state.viewYear = dt.getFullYear();
+      state.viewMonth = dt.getMonth() + 1;
+      document.getElementById("dayModal").classList.add("hidden");
+      renderAll();
+      showToast(`Збережено: ${fmtNum(hours)} год ✓`);
+    });
+
+    document.getElementById("dmDeleteBtn").addEventListener("click", async () => {
+      const ds = document.getElementById("dmDate").value;
+      if (!ds) return;
+      delete state.logs[ds];
+      await removeDayLog(ds);
+      document.getElementById("dayModal").classList.add("hidden");
+      renderAll();
+      showToast("День видалено");
+    });
+
+    // ---------- VACATION PAY MODAL ----------
+    let activeVacYm = null;
+
+    function openVacModal(ym, titleName) {
+      activeVacYm = ym;
+      document.getElementById("vacModalTitle").textContent = `Відпускні — ${titleName}`;
+      document.getElementById("vacPctLbl").textContent = fmtNum(state.settings.vacationPct ?? 12);
+      document.getElementById("vacAmountInput").value = "";
+      document.getElementById("vacDaysInput").value = "";
+      document.getElementById("vacNoteInput").value = "";
+      document.getElementById("vacTaxOverrideInput").value = (state.taxOverrides[ym] !== undefined && state.taxOverrides[ym] !== null) ? state.taxOverrides[ym] : "";
+      renderVacEntriesList();
+      document.getElementById("vacModal").classList.remove("hidden");
+    }
+
+    function renderVacEntriesList() {
+      const list = Array.isArray(state.vacations[activeVacYm]) ? state.vacations[activeVacYm] : [];
+      const el = document.getElementById("vacEntriesList");
+      if (list.length === 0) {
+        el.innerHTML = `<div class="text-xs text-slate-400 text-center py-2">За цей місяць ще не додано відпускних</div>`;
+        return;
+      }
+      el.innerHTML = list.map((item, idx) => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-sm">
+          <div>
+            <div class="money-val font-bold text-amber-700 tabular-nums">${fmtMoney(item.amount)}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(item.note || "Відпускні")}${item.days ? ` · ${item.days} дн.` : ""}</div>
+          </div>
+          <button data-vac-del="${idx}" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold">×</button>
+        </div>
+      `).join("");
+      el.querySelectorAll("[data-vac-del]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const arr = state.vacations[activeVacYm] || [];
+          arr.splice(Number(btn.dataset.vacDel), 1);
+          state.vacations[activeVacYm] = arr;
+          await persistMonthMeta(activeVacYm);
+          renderVacEntriesList();
+          renderMonthlyTab();
+        });
+      });
+    }
+
+    document.getElementById("vacAutoFillBtn").addEventListener("click", () => {
+      if (!activeVacYm) return;
+      const [y, m] = activeVacYm.split("-").map(Number);
+      const mSum = calcMonthSummary(y, m);
+      const pct = Number(state.settings.vacationPct) || 12;
+      const est = Math.round(mSum.baseGross * (pct / 100));
+      document.getElementById("vacAmountInput").value = est;
+      if (!document.getElementById("vacNoteInput").value) {
+        document.getElementById("vacNoteInput").value = `Відпускні ${pct}%`;
+      }
+    });
+
+    document.getElementById("vacAddBtn").addEventListener("click", async () => {
+      if (!activeVacYm) return;
+      const amt = Number(document.getElementById("vacAmountInput").value);
+      if (!amt || amt <= 0) { showToast("Введіть суму відпускних"); return; }
+      const item = {
+        id: Date.now(),
+        amount: round2(amt),
+        days: document.getElementById("vacDaysInput").value.trim(),
+        note: document.getElementById("vacNoteInput").value.trim() || "Відпускні"
+      };
+      if (!Array.isArray(state.vacations[activeVacYm])) state.vacations[activeVacYm] = [];
+      state.vacations[activeVacYm].push(item);
+      await persistMonthMeta(activeVacYm);
+      document.getElementById("vacAmountInput").value = "";
+      document.getElementById("vacDaysInput").value = "";
+      document.getElementById("vacNoteInput").value = "";
+      renderVacEntriesList();
+      renderAll();
+      showToast("Відпускні додано ✓");
+    });
+
+    document.getElementById("vacSaveTaxOverrideBtn").addEventListener("click", async () => {
+      if (!activeVacYm) return;
+      const v = document.getElementById("vacTaxOverrideInput").value.trim();
+      if (v === "") {
+        delete state.taxOverrides[activeVacYm];
+      } else {
+        state.taxOverrides[activeVacYm] = Number(v);
+      }
+      await persistMonthMeta(activeVacYm);
+      renderAll();
+      showToast("Податок за місяць оновлено ✓");
+    });
+
+    document.getElementById("closeVacModal").addEventListener("click", () => document.getElementById("vacModal").classList.add("hidden"));
+    document.getElementById("vacModal").addEventListener("click", (e) => { if (e.target.id === "vacModal") e.target.classList.add("hidden"); });
+
+    // ---------- SETTINGS FORM ----------
+    function fillSettingsForm() {
+      const s = state.settings;
+      document.getElementById("stCurrency").value = s.currency || "SEK";
+      document.getElementById("stHourlyRate").value = s.hourlyRate || "";
+      document.getElementById("stDailyRate").value = s.dailyRate || "";
+      document.getElementById("stLinkDailyRate").checked = !!s.linkDailyRate;
+      document.getElementById("stDefaultHours").value = s.defaultHours || 8;
+      document.getElementById("stLinkDailyPreview").textContent = String(s.defaultHours || 8);
+      document.getElementById("stTaxRate").value = s.taxRate ?? 30;
+      document.getElementById("stFixedDeduction").value = s.fixedDeduction || "";
+      document.getElementById("stVacationPct").value = s.vacationPct ?? 12;
+      document.getElementById("stTaxVacation").checked = s.taxVacation !== false;
+      document.getElementById("stHolidayPreset").value = s.holidayPreset || "se";
+      document.getElementById("stIncludeSeEve").checked = !!s.includeSeEve;
+      document.getElementById("stWeekendsRed").checked = s.weekendsRed !== false;
+      document.querySelectorAll('input[name="redRule"]').forEach(r => r.checked = r.value === (s.redRule || "normal"));
+      document.getElementById("stRedMultiplier").value = s.redMultiplier || 1.5;
+      document.getElementById("stRedBonusAmount").value = s.redBonusAmount || 0;
+      document.getElementById("stRedBonusUnit").value = s.redBonusUnit || "hour";
+      document.getElementById("stAnnualGoal").value = s.annualGoal || "";
+      document.getElementById("stStartBlurred").checked = !!s.startBlurred;
+      renderCustomRedList();
+      updatePinUI();
+    }
+
+    function renderCustomRedList() {
+      const map = state.settings.customRedDays || {};
+      const keys = Object.keys(map).sort();
+      const el = document.getElementById("customRedList");
+      if (keys.length === 0) {
+        el.innerHTML = `<div class="text-xs text-slate-400">Немає власних червоних днів</div>`;
+        return;
+      }
+      el.innerHTML = keys.map(k => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-rose-50/70 border border-rose-200 text-xs">
+          <span><b class="tabular-nums text-rose-700">${k}</b> — ${escapeHtml(map[k])}</span>
+          <button data-cred-del="${k}" class="text-rose-600 font-bold text-base leading-none px-1">×</button>
+        </div>
+      `).join("");
+      el.querySelectorAll("[data-cred-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          delete state.settings.customRedDays[btn.dataset.credDel];
+          renderCustomRedList();
+        });
+      });
+    }
+
+    document.getElementById("addCustomRedBtn").addEventListener("click", () => {
+      const d = document.getElementById("customRedDate").value;
+      const t = document.getElementById("customRedTitle").value.trim() || "Свято";
+      if (!d) { showToast("Оберіть дату"); return; }
+      if (!state.settings.customRedDays) state.settings.customRedDays = {};
+      state.settings.customRedDays[d] = t;
+      document.getElementById("customRedDate").value = "";
+      document.getElementById("customRedTitle").value = "";
+      renderCustomRedList();
+    });
+
+    document.getElementById("stDefaultHours").addEventListener("input", (e) => {
+      document.getElementById("stLinkDailyPreview").textContent = e.target.value || "8";
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
+      const redRuleEl = document.querySelector('input[name="redRule"]:checked');
+      state.settings = {
+        ...state.settings,
+        currency: document.getElementById("stCurrency").value,
+        hourlyRate: Math.max(0, Number(document.getElementById("stHourlyRate").value) || 0),
+        dailyRate: Math.max(0, Number(document.getElementById("stDailyRate").value) || 0),
+        linkDailyRate: document.getElementById("stLinkDailyRate").checked,
+        defaultHours: Math.max(0.5, Number(document.getElementById("stDefaultHours").value) || 8),
+        taxRate: Math.max(0, Math.min(99, Number(document.getElementById("stTaxRate").value) || 0)),
+        fixedDeduction: Math.max(0, Number(document.getElementById("stFixedDeduction").value) || 0),
+        vacationPct: Math.max(0, Number(document.getElementById("stVacationPct").value) || 12),
+        taxVacation: document.getElementById("stTaxVacation").checked,
+        holidayPreset: document.getElementById("stHolidayPreset").value,
+        includeSeEve: document.getElementById("stIncludeSeEve").checked,
+        weekendsRed: document.getElementById("stWeekendsRed").checked,
+        redRule: redRuleEl ? redRuleEl.value : "normal",
+        redMultiplier: Math.max(1, Number(document.getElementById("stRedMultiplier").value) || 1.5),
+        redBonusAmount: Math.max(0, Number(document.getElementById("stRedBonusAmount").value) || 0),
+        redBonusUnit: document.getElementById("stRedBonusUnit").value,
+        annualGoal: document.getElementById("stAnnualGoal").value.trim(),
+        startBlurred: document.getElementById("stStartBlurred").checked
+      };
+      await persistSettings();
+      renderAll();
+      showToast("Налаштування збережено ✓");
+    });
+
+    // ---------- INIT ----------
+    switchTab("calendar");
+    initAuth();
+  </script>
+</body>
+</html> 
