@@ -195,7 +195,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
 .prog-bg{width:100%;height:10px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden;margin-top:8px;}
 .prog-fill{height:100%;background:#5EEAD4;border-radius:999px;}
 
-/* Diesel items */
+/* Expense items */
 .exp-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-alt);margin-bottom:6px;font-size:13px;}
 .exp-item button{border:none;background:var(--danger-bg);color:var(--danger);border-radius:8px;padding:4px 8px;font-weight:700;cursor:pointer;font-size:12px;}
 
@@ -329,7 +329,6 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
         <button class="btn soft" id="btnPrint">🖨 Друк / PDF</button>
       </div>
       <div class="btn-row">
-        <button class="btn outline sm" id="btnLoadDemo">Завантажити приклад 09.2026</button>
         <button class="btn outline sm" id="btnClearMonth">Очистити цей місяць</button>
       </div>
     </div>
@@ -342,7 +341,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
       <div class="field-row">
         <div class="field">
           <label>Днів трактаменте (авто з календаря: <span id="traktAutoLbl">0</span>)</label>
-          <input type="number" step="0.5" min="0" id="inpTraktOverride" placeholder="Авто (або напр. 16.5)">
+          <input type="number" step="0.5" min="0" id="inpTraktOverride" placeholder="Авто">
         </div>
         <div class="field">
           <label>Ставка тракт. (разом, kr)</label>
@@ -354,11 +353,11 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
       <div class="field-row" style="grid-template-columns:1fr 1.2fr auto;align-items:end;gap:6px;">
         <div class="field" style="margin:0;">
           <label>Сума (kr)</label>
-          <input type="number" step="1" min="0" id="inpExpAmt" placeholder="1620">
+          <input type="number" step="1" min="0" id="inpExpAmt" placeholder="0">
         </div>
         <div class="field" style="margin:0;">
           <label>Примітка</label>
-          <input type="text" id="inpExpNote" placeholder="diesel bus">
+          <input type="text" id="inpExpNote" placeholder="Напр. проїзд, чеки">
         </div>
         <button class="btn primary sm" id="btnAddExp" style="height:40px;">+ Додати</button>
       </div>
@@ -390,14 +389,14 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
       <div class="field-row">
         <div class="field">
           <label>Години Pay в Lönebesked (необ.)</label>
-          <input type="number" step="0.25" min="0" id="inpPayOverride" placeholder="Авто (або напр. 133.5)">
+          <input type="number" step="0.25" min="0" id="inpPayOverride" placeholder="Авто">
         </div>
         <div class="field">
           <label>Точний податок з PDF (kr)</label>
           <input type="number" step="1" min="0" id="inpTaxOverride" placeholder="Авто Tabell 32">
         </div>
       </div>
-      <div class="hint" style="margin:-4px 0 8px;">Якщо в Word-звіті напр. <b>233.5 год</b>, а в Lönebesked оплачується <b>133.5 год</b> — введіть 133.5: різниця (<b>100 год</b>) автоматично піде в «Окрему групу» нижче.</div>
+      <div class="hint" style="margin:-4px 0 8px;">Якщо в Word-звіті більше годин, ніж оплачується в Lönebesked, введіть кількість оплачуваних годин — різниця автоматично піде в «Окрему групу» нижче.</div>
 
       <div id="lonebeskedBody"></div>
     </div>
@@ -434,7 +433,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     <div class="card">
       <div class="card-h">
         <h3>Усі 12 місяців окремо</h3>
-        <span class="badge" id="yearTagSal">2026</span>
+        <span class="badge" id="yearTagSal"></span>
       </div>
       <div class="bars" id="salBars"></div>
       <div style="display:flex;gap:10px;font-size:11px;color:var(--muted);margin-bottom:10px;">
@@ -449,7 +448,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
   <!-- TAB 4: YEARLY REPORT -->
   <section class="panel" id="tab-year">
     <div class="card hero">
-      <div style="font-size:12px;opacity:.85;font-weight:700;text-transform:uppercase;">Відпрацьовано за <span id="yrLabel">2026</span> рік</div>
+      <div style="font-size:12px;opacity:.85;font-weight:700;text-transform:uppercase;">Відпрацьовано за <span id="yrLabel"></span> рік</div>
       <div style="font-size:34px;font-weight:800;margin:4px 0 8px;" id="yrTotalHours">0 год</div>
       <div class="stats-grid">
         <div class="stat"><span class="k">Офіційні (Pay)</span><span class="v" id="yrOffHours">0 год</span></div>
@@ -481,7 +480,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
         <button class="btn soft" id="btnCsv">CSV (Excel)</button>
         <button class="btn outline" id="btnJsonExport">Копія JSON</button>
       </div>
-      <button class="btn outline" id="btnJsonImport">Імпорт JSON (відновити / зі старого додатка)</button>
+      <button class="btn outline" id="btnJsonImport">Імпорт JSON (відновити з копії)</button>
       <input type="file" id="fileJsonImport" accept=".json,application/json" style="display:none;">
       <div class="hint" style="margin-top:8px;">Усі ваші дані зберігаються лише локально в пам'яті цього браузера (Safari) на вашому iPhone. Робіть резервну копію JSON раз на місяць.</div>
     </div>
@@ -498,7 +497,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
       <div class="field-row">
         <div class="field">
           <label>Компанія</label>
-          <input type="text" id="setCompany" placeholder="Ö6 Projekt">
+          <input type="text" id="setCompany" placeholder="Назва компанії">
         </div>
         <div class="field">
           <label>Затвердив (Godkänd av)</label>
@@ -532,7 +531,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
         <label>Швидкі об'єкти / проєкти</label>
         <div class="chips" id="setProjectsChips"></div>
         <div style="display:flex;gap:6px;">
-          <input type="text" id="inpNewProject" placeholder="Напр. Stockholm">
+          <input type="text" id="inpNewProject" placeholder="Назва проєкту або об'єкта">
           <button class="btn primary sm" id="btnAddProject">+</button>
         </div>
       </div>
@@ -543,7 +542,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
       <div class="field-row">
         <div class="field">
           <label>Погодинна ставка (kr/год)</label>
-          <input type="number" step="0.01" min="0" id="setHourlyRate" placeholder="Напр. 242.85">
+          <input type="number" step="0.01" min="0" id="setHourlyRate" placeholder="Введіть ставку">
         </div>
         <div class="field">
           <label>Денна ставка («За день», kr)</label>
@@ -585,14 +584,14 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
       <div class="field-row">
         <div class="field">
           <label>301 Неоподатков. (kr/день)</label>
-          <input type="number" step="1" min="0" id="setTraktFree" value="240">
+          <input type="number" step="1" min="0" id="setTraktFree" value="0">
         </div>
         <div class="field">
           <label>320 Оподатков. (kr/день)</label>
-          <input type="number" step="1" min="0" id="setTraktTax" value="60">
+          <input type="number" step="1" min="0" id="setTraktTax" value="0">
         </div>
       </div>
-      <div class="hint">Разом за повний день: <b id="setTraktSumLbl">300 kr</b> (частина 320 входить у Bruttolön і оподатковується).</div>
+      <div class="hint">Разом за повний день: <b id="setTraktSumLbl">0 kr</b> (частина 320 входить у Bruttolön і оподатковується).</div>
     </div>
 
     <div class="card">
@@ -600,7 +599,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
       <div class="field">
         <label>Спосіб розрахунку податку</label>
         <select id="setTaxMode">
-          <option value="tabell32">Skattetabell 32 (орієнтовна шкала, відкалібрована)</option>
+          <option value="tabell32">Skattetabell 32 (орієнтовна шкала)</option>
           <option value="flat">Фіксований відсоток (%)</option>
           <option value="custom">Власні рядки таблиці 32 (з PDF Skatteverket)</option>
         </select>
@@ -611,9 +610,9 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
       </div>
       <div class="field" id="wrapCustomTax" style="display:none;">
         <label>Формат: <code>мін_сума, макс_сума, податок</code> (по рядку, у кронах)</label>
-        <textarea id="setCustomTaxText" rows="5" placeholder="32001,32400,6240&#10;32401,32800,6360&#10;33201,33600,6580"></textarea>
+        <textarea id="setCustomTaxText" rows="5" placeholder="від,до,податок (напр. 25001,25400,4300)"></textarea>
       </div>
-      <div class="hint">Вбудована крива Tabell 32 є орієнтовною оцінкою (звірена з вашим прикладом 33 410 kr → 6 580 kr). Для точності до крони можна ввести податок вручну в кожному місяці або вставити рядки з офіційної таблиці Skatteverket.</div>
+      <div class="hint">Вбудована крива Tabell 32 є орієнтовною оцінкою. Для точності до крони можна ввести податок вручну в кожному місяці або вставити рядки з офіційної таблиці Skatteverket.</div>
     </div>
 
     <div class="card">
@@ -716,7 +715,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     <div class="field">
       <label>Об'єкт / Проєкт (Projekt)</label>
       <div class="chips" id="dmProjChips"></div>
-      <input type="text" id="dmProj" placeholder="Напр. Gävle">
+      <input type="text" id="dmProj" placeholder="Назва проєкту або об'єкта">
     </div>
 
     <div class="field">
@@ -767,13 +766,12 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
 
 <script>
 (() => {
-  const STORE_KEY = "miy_oblik_o6_v2";
+  const STORE_KEY = "miy_oblik_v1";
   const MONTHS_UA = ["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
   const MONTHS_SHORT = ["Січ","Лют","Бер","Кві","Тра","Чер","Лип","Сер","Вер","Жов","Лис","Гру"];
   const DAYS_UA = ["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
 
-  // Calibrated progressive approximation for Swedish Skattetabell 32 (kolumn 1).
-  // Calibrated to user's reference point: 33 410 kr gross -> 6 580 kr tax (~19.69%).
+  // Approximate progressive estimate for Swedish Skattetabell 32 (kolumn 1).
   const TABELL32_PTS = [
     [0, 0],
     [2000, 0],
@@ -782,14 +780,13 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     [20000, 2900],
     [25000, 4200],
     [30000, 5500],
-    [33410, 6580],
-    [35000, 7090],
-    [40000, 8690],
-    [45000, 10290],
-    [50000, 11890],
-    [53500, 13010],
-    [60000, 16390],
-    [80000, 26790]
+    [35000, 7100],
+    [40000, 8700],
+    [45000, 10300],
+    [50000, 12000],
+    [55000, 13800],
+    [60000, 16400],
+    [80000, 26800]
   ];
 
   function defaultState() {
@@ -797,11 +794,11 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     return {
       settings: {
         name: "",
-        company: "Ö6 Projekt",
+        company: "",
         approvedBy: "",
         defaultLunch: 30,
         rounding: "exact",
-        projects: ["Gävle", "Eskilstuna", "Åstol"],
+        projects: [],
         hourlyRate: 0,
         dayRate: 0,
         defaultDayHours: 8,
@@ -809,8 +806,8 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
         vacMode: "reserve", // reserve | monthly | included
         grpRate: 0,
         grpTaxPct: 0,
-        traktFree: 240,
-        traktTax: 60,
+        traktFree: 0,
+        traktTax: 0,
         taxMode: "tabell32", // tabell32 | flat | custom
         flatTaxPct: 20,
         customTaxText: "",
@@ -1142,8 +1139,8 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     const traktTaxSum = traktDays * traktTaxRate;
     const traktTotal = traktFreeSum + traktTaxSum;
 
-    const dieselSum = (o.expenses || []).reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
-    const skattefria = traktFreeSum + dieselSum;
+    const expenseSum = (o.expenses || []).reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
+    const skattefria = traktFreeSum + expenseSum;
 
     // 13% Vacation pay
     let vacEarned = 0;
@@ -1188,18 +1185,18 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
         noteParts.push(`${fmtNum(traktDays)}*${traktRateTotal}=${fmtSp(traktTotal)}sek traktamente`);
       }
     }
-    if (o.expenses.length > 0 && dieselSum > 0) {
+    if (o.expenses.length > 0 && expenseSum > 0) {
       const nums = o.expenses.map(e => fmtSp(e.amount)).join("+");
-      const label = o.expenses.find(e => e.note && e.note.trim())?.note.trim() || "diesel bus";
-      noteParts.push(o.expenses.length > 1 ? `${nums}=${fmtSp(dieselSum)} sek ${label}` : `${nums} sek ${label}`);
+      const label = o.expenses.find(e => e.note && e.note.trim())?.note.trim() || "витрати";
+      noteParts.push(o.expenses.length > 1 ? `${nums}=${fmtSp(expenseSum)} sek ${label}` : `${nums} sek ${label}`);
     }
     const wordNoteLine = noteParts.join(", ");
     let moneyFormula = "", moneyTotalLine = "";
-    if (dieselSum > 0 && traktTotal > 0) {
-      moneyFormula = `${fmtSp(dieselSum)}+${fmtSp(traktTotal)}=${fmtSp(dieselSum + traktTotal)}`;
-      moneyTotalLine = `Total ${fmtSp(dieselSum + traktTotal)}sek`;
-    } else if (dieselSum + traktTotal > 0) {
-      moneyTotalLine = `Total ${fmtSp(dieselSum + traktTotal)}sek`;
+    if (expenseSum > 0 && traktTotal > 0) {
+      moneyFormula = `${fmtSp(expenseSum)}+${fmtSp(traktTotal)}=${fmtSp(expenseSum + traktTotal)}`;
+      moneyTotalLine = `Total ${fmtSp(expenseSum + traktTotal)}sek`;
+    } else if (expenseSum + traktTotal > 0) {
+      moneyTotalLine = `Total ${fmtSp(expenseSum + traktTotal)}sek`;
     }
 
     return {
@@ -1211,7 +1208,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
       hasPayOverride, officialPayHours,
       timlon,
       traktAuto: applyRound(traktAuto), traktDays, traktFreeSum, traktTaxSum, traktTotal,
-      dieselSum, skattefria,
+      expenseSum, skattefria,
       vacEarned, vacPaidInMonth, vacAddedToBrutto, vacReserve,
       brutto, skatt, taxLabel: taxObj.label, taxIsManual: taxObj.isManual,
       utbetalt,
@@ -1326,15 +1323,15 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     document.getElementById("traktAutoLbl").textContent = fmtNum(mt.traktAuto);
     document.getElementById("inpTraktOverride").value = (o.traktOverride !== null && o.traktOverride !== undefined) ? o.traktOverride : "";
     document.getElementById("inpTraktRateView").value = `${traktRate} (${s.traktFree} + ${s.traktTax})`;
-    document.getElementById("repAllowTotalBadge").textContent = fmtKr(mt.traktTotal + mt.dieselSum);
+    document.getElementById("repAllowTotalBadge").textContent = fmtKr(mt.traktTotal + mt.expenseSum);
     document.getElementById("repPayNoteBadge").textContent = mt.payLabel !== null ? `Pay ${fmtNum(mt.payLabel)} год` : `${fmtNum(mt.wordHours)} год`;
 
     const expList = document.getElementById("expList");
     if (o.expenses.length === 0) {
-      expList.innerHTML = `<div class="hint">Витрат ще не додано (напр. 1620, 1601, 1773 — diesel bus).</div>`;
+      expList.innerHTML = `<div class="hint">Витрат ще не додано.</div>`;
     } else {
       expList.innerHTML = o.expenses.map((it, idx) => `<div class="exp-item">
-        <span><b>${fmtSp(it.amount)} kr</b> · ${esc(it.note || "diesel bus")}</span>
+        <span><b>${fmtSp(it.amount)} kr</b> · ${esc(it.note || "витрати")}</span>
         <button type="button" data-idx="${idx}">✕</button>
       </div>`).join("");
       expList.querySelectorAll("button").forEach(b => {
@@ -1363,7 +1360,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
         <td class="left">${include && rec.project ? esc(rec.project) : ""}</td>
       </tr>`);
     }
-    const logoHtml = s.logoDataUrl ? `<img src="${s.logoDataUrl}" alt="logo">` : `<div class="tid-company">${esc(s.company || "Ö6 Projekt")}</div>`;
+    const logoHtml = s.logoDataUrl ? `<img src="${s.logoDataUrl}" alt="logo">` : `<div class="tid-company">${esc(s.company || "")}</div>`;
     const payLine = mt.payLabel !== null ? `<br>Pay ${fmtNum(mt.payLabel)}` : "";
     const moneyCell = [mt.moneyFormula, mt.moneyTotalLine].filter(Boolean).join("<br>") || (mt.kmSum > 0 ? fmtNum(mt.kmSum) + " km" : "");
 
@@ -1430,7 +1427,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
       <div class="kv"><div class="label">010 Timlön<small>${payDesc}</small></div><div class="val money">${fmtKr(mt.timlon)}</div></div>
       <div class="kv"><div class="label">301 Traktamente sk-fri<small>${fmtNum(mt.traktDays)} дн. × ${s.traktFree} kr</small></div><div class="val money">${fmtKr(mt.traktFreeSum)}</div></div>
       <div class="kv"><div class="label">320 Traktamente sk-pliktig<small>${fmtNum(mt.traktDays)} дн. × ${s.traktTax} kr (входить у Bruttolön)</small></div><div class="val money">${fmtKr(mt.traktTaxSum)}</div></div>
-      <div class="kv"><div class="label">360 Reseersättning (diesel)<small>Неоподатковувані чеки</small></div><div class="val money">${fmtKr(mt.dieselSum)}</div></div>
+      <div class="kv"><div class="label">360 Reseersättning (витрати / проїзд)<small>Неоподатковувані чеки</small></div><div class="val money">${fmtKr(mt.expenseSum)}</div></div>
       ${vacRowInPay}
       <div class="kv"><div class="label"><b>Bruttolön</b><small>Оподатковувана база</small></div><div class="val money">${fmtKr(mt.brutto)}</div></div>
       <div class="kv tax"><div class="label">Skatt (${esc(mt.taxLabel)})<small>Ефективна ставка: ${effTaxPct}%</small></div><div class="val money">−${fmtKr(mt.skatt)}</div></div>
@@ -1513,7 +1510,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     const y = state.year;
     document.getElementById("yrLabel").textContent = y;
     let totalH = 0, offH = 0, grpH = 0, days = 0, redDays = 0;
-    let timlon = 0, brutto = 0, skatt = 0, traktFree = 0, traktTax = 0, diesel = 0;
+    let timlon = 0, brutto = 0, skatt = 0, traktFree = 0, traktTax = 0, expensesTotal = 0;
     let vacEarned = 0, vacReserve = 0, vacPaid = 0, utbetalt = 0, grpGross = 0, grpNet = 0, grandNet = 0;
 
     for (let m = 1; m <= 12; m++) {
@@ -1528,7 +1525,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
       skatt += mm.skatt;
       traktFree += mm.traktFreeSum;
       traktTax += mm.traktTaxSum;
-      diesel += mm.dieselSum;
+      expensesTotal += mm.expenseSum;
       vacEarned += mm.vacEarned;
       vacReserve += mm.vacReserve;
       vacPaid += mm.vacPaidInMonth;
@@ -1558,7 +1555,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     document.getElementById("yrFinBody").innerHTML = `
       <div class="kv"><div class="label">010 Timlön за рік</div><div class="val money">${fmtKr(timlon)}</div></div>
       <div class="kv"><div class="label">Traktamente (301 + 320)<small>Неопод. <span class="money">${fmtKr(traktFree)}</span> · Опод. <span class="money">${fmtKr(traktTax)}</span></small></div><div class="val money">${fmtKr(traktFree + traktTax)}</div></div>
-      <div class="kv"><div class="label">360 Reseersättning (diesel)</div><div class="val money">${fmtKr(diesel)}</div></div>
+      <div class="kv"><div class="label">360 Reseersättning (витрати / проїзд)</div><div class="val money">${fmtKr(expensesTotal)}</div></div>
       <div class="kv"><div class="label">Bruttolön за рік</div><div class="val money">${fmtKr(brutto)}</div></div>
       <div class="kv tax"><div class="label">Усього податків (Tabell 32)</div><div class="val money">−${fmtKr(skatt)}</div></div>
       <div class="kv"><div class="label">Офіційно на руки (Lönebesked)</div><div class="val money">${fmtKr(utbetalt)}</div></div>
@@ -1572,7 +1569,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
   function loadSettingsUI() {
     const s = state.settings;
     document.getElementById("setName").value = s.name || "";
-    document.getElementById("setCompany").value = s.company || "Ö6 Projekt";
+    document.getElementById("setCompany").value = s.company || "";
     document.getElementById("setApprovedBy").value = s.approvedBy || "";
     document.getElementById("setDefaultLunch").value = s.defaultLunch ?? 30;
     document.getElementById("setRounding").value = s.rounding || "exact";
@@ -1583,8 +1580,8 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     document.getElementById("setVacMode").value = s.vacMode || "reserve";
     document.getElementById("setGrpRate").value = s.grpRate || "";
     document.getElementById("setGrpTaxPct").value = s.grpTaxPct ?? 0;
-    document.getElementById("setTraktFree").value = s.traktFree ?? 240;
-    document.getElementById("setTraktTax").value = s.traktTax ?? 60;
+    document.getElementById("setTraktFree").value = s.traktFree ?? 0;
+    document.getElementById("setTraktTax").value = s.traktTax ?? 0;
     document.getElementById("setTraktSumLbl").textContent = ((Number(s.traktFree) || 0) + (Number(s.traktTax) || 0)) + " kr";
     document.getElementById("setTaxMode").value = s.taxMode || "tabell32";
     document.getElementById("setFlatTaxPct").value = s.flatTaxPct ?? 20;
@@ -1827,7 +1824,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
 
     const headP = hasLogo
       ? `<w:p><w:pPr><w:spacing w:before="0" w:after="60"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="1800000" cy="480000"/><wp:docPr id="1" name="Logo"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="logo.${logoExt}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1800000" cy="480000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`
-      : `<w:p><w:pPr><w:spacing w:before="0" w:after="40"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:b/><w:sz w:val="34"/></w:rPr><w:t>${xEsc(s.company || "Ö6 Projekt")}</w:t></w:r></w:p>`;
+      : `<w:p><w:pPr><w:spacing w:before="0" w:after="40"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:b/><w:sz w:val="34"/></w:rPr><w:t>${xEsc(s.company || "")}</w:t></w:r></w:p>`;
 
     const titleP = `<w:p><w:pPr><w:spacing w:before="20" w:after="100"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:b/><w:sz w:val="32"/></w:rPr><w:t>Tidrapport</w:t></w:r></w:p>`;
 
@@ -2092,7 +2089,7 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
   document.getElementById("btnAddExp").onclick = () => {
     const amt = Number(document.getElementById("inpExpAmt").value);
     if (!amt || amt <= 0) { toast("Вкажіть суму витрати"); return; }
-    const note = document.getElementById("inpExpNote").value.trim() || "diesel bus";
+    const note = document.getElementById("inpExpNote").value.trim() || "витрати";
     getMObj(state.year, state.month).expenses.push({ id: Date.now(), amount: amt, note });
     document.getElementById("inpExpAmt").value = "";
     saveState(); renderAll(); toast("Витрату додано");
@@ -2110,30 +2107,6 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
   };
   document.getElementById("btnPrint").onclick = () => window.print();
 
-  document.getElementById("btnLoadDemo").onclick = () => {
-    if (!confirm("Завантажити тестовий приклад за вересень 2026 (структура як у вашому Word-файлі)?")) return;
-    state.year = 2026; state.month = 9;
-    const o = getMObj(2026, 9);
-    const sample = [
-      [1,"06:30","18:00",30,11,"Gävle"],[2,"06:30","18:00",30,11,"Gävle"],[3,"06:30","19:00",30,12,"Gävle"],
-      [7,"07:00","17:30",30,10,"Eskilstuna"],[8,"07:00","17:30",30,10,"Eskilstuna"],[9,"07:00","17:30",30,10,"Eskilstuna"],
-      [10,"07:00","17:30",30,10,"Eskilstuna"],[11,"07:00","17:30",30,10,"Eskilstuna"],
-      [13,"08:00","17:30",0,8,"Åstol"],[14,"07:00","17:30",30,10,"Åstol"],[15,"07:00","17:30",30,10,"Åstol"],
-      [16,"07:00","17:30",30,10,"Åstol"],[17,"07:00","17:30",30,10,"Åstol"],[18,"07:00","17:30",30,10,"Åstol"],
-      [19,"06:00","18:00",0,14,"Åstol"],
-      [21,"06:30","17:30",30,10.5,"Gävle"],[22,"06:30","18:00",30,11,"Gävle"],[23,"06:30","18:00",30,11,"Gävle"],
-      [24,"06:30","19:00",30,12,"Gävle"],[28,"06:30","18:00",30,11,"Gävle"],[29,"06:30","18:00",30,11,"Gävle"],[30,"06:30","18:00",30,11,"Gävle"]
-    ];
-    o.days = {};
-    for (const [d,i,ou,l,n,p] of sample) {
-      o.days[String(d)] = { payType: "hourly", in: i, out: ou, lunch: l, norm: n, ot: "", km: "", project: p, trakt: 0, group: "official", note: "" };
-    }
-    o.traktOverride = 16.5;
-    o.payOverride = 133.5;
-    o.expenses = [{ id: 1, amount: 1620, note: "diesel bus" }, { id: 2, amount: 1601, note: "diesel bus" }, { id: 3, amount: 1773, note: "diesel bus" }];
-    if (!state.settings.hourlyRate) state.settings.hourlyRate = 242.85;
-    saveState(); renderAll(); toast("Приклад 09.2026 завантажено");
-  };
   document.getElementById("btnClearMonth").onclick = () => {
     if (!confirm(`Очистити всі записи за ${MONTHS_UA[state.month - 1]} ${state.year}?`)) return;
     delete state.months[mKey(state.year, state.month)];
@@ -2185,27 +2158,9 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
     fr.onload = () => {
       try {
         const data = JSON.parse(fr.result);
-        // Support both v2 backup & older o6_tidrapport_v1 backup
-        if (data.months && data.settings && data.settings.vacPct !== undefined) {
-          state = { ...defaultState(), ...data, settings: { ...defaultState().settings, ...data.settings } };
-        } else if (data.months && data.settings) {
-          // Migrate old Tidrapport_O6_iPhone format
-          const migrated = defaultState();
-          migrated.settings.name = data.settings.name || "";
-          migrated.settings.approvedBy = data.settings.approvedBy || "";
-          migrated.settings.defaultLunch = data.settings.defaultLunch ?? 30;
-          if (Array.isArray(data.settings.projects)) migrated.settings.projects = data.settings.projects;
-          for (const [k, mv] of Object.entries(data.months)) {
-            const newM = { days: {}, traktOverride: mv.traktDays ?? null, expenses: [], payOverride: mv.payManual ?? null, taxOverride: null, vacPayout: 0 };
-            if (Array.isArray(mv.dieselItems)) {
-              newM.expenses = mv.dieselItems.map((di, idx) => ({ id: idx + 1, amount: Number(di.amount || di) || 0, note: di.note || "diesel bus" }));
-            }
-            for (const [d, dv] of Object.entries(mv.days || {})) {
-              newM.days[d] = { payType: "hourly", in: dv.in || "", out: dv.out || "", lunch: dv.lunch ?? 30, norm: dv.manualNorm ?? "", ot: dv.ot ?? "", km: dv.km ?? "", project: dv.project || "", trakt: 0, group: "official", note: "" };
-            }
-            migrated.months[k] = newM;
-          }
-          state = migrated;
+        if (data && typeof data === "object" && data.months && data.settings) {
+          const def = defaultState();
+          state = { ...def, ...data, settings: { ...def.settings, ...data.settings } };
         } else {
           throw new Error("Невідомий формат JSON");
         }
@@ -2249,12 +2204,12 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
     fr.readAsDataURL(f);
   };
   document.getElementById("btnRemoveLogo").onclick = () => {
-    state.settings.logoDataUrl = ""; saveState(); renderLogoPreview(); toast("Логотип прибрано");
+    state.settings.logoDataUrl = ""; state.settings.logoMime = ""; saveState(); renderLogoPreview(); toast("Логотип прибрано");
   };
   document.getElementById("btnSaveSettings").onclick = () => {
     const s = state.settings;
     s.name = document.getElementById("setName").value.trim();
-    s.company = document.getElementById("setCompany").value.trim() || "Ö6 Projekt";
+    s.company = document.getElementById("setCompany").value.trim();
     s.approvedBy = document.getElementById("setApprovedBy").value.trim();
     s.defaultLunch = Number(document.getElementById("setDefaultLunch").value) || 0;
     s.rounding = document.getElementById("setRounding").value;
