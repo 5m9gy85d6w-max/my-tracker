@@ -1,4 +1,4 @@
-const CACHE_NAME = "miy-oblik-pwa-v2";
+const CACHE_NAME = "miy-oblik-pwa-v3";
 const APP_SHELL = [
   "./index.html",
   "./manifest.json",
@@ -71,7 +71,7 @@ self.addEventListener("fetch", (event) => {
         const cached = await cache.match("./index.html", { ignoreSearch: true });
         if (cached) return cached;
         const net = await networkPromise;
-        return net || new Response("Офлайн: відкрийте додаток один раз з інтернетом.", {
+        return net || new Response("Офлайн: відкрийте додаток один раз з інтернетом. / Offline: open the app once with internet.", {
           status: 503,
           headers: { "Content-Type": "text/plain; charset=utf-8" }
         });

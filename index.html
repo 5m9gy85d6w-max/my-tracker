@@ -230,6 +230,43 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
 .toast{position:fixed;left:50%;bottom:calc(88px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:#0F172A;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:all .22s ease;z-index:100;max-width:90vw;text-align:center;}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
+
+/* Language Pill */
+.lang-pill{height:38px;padding:0 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;font-weight:800;letter-spacing:.3px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;flex-shrink:0;}
+.lang-pill:active{transform:scale(.96);background:var(--surface-alt);}
+.lang-pill .lp-opt{color:var(--muted);transition:color .15s;}
+.lang-pill .lp-opt.on{color:var(--primary-dark);}
+.lang-pill .lp-sep{color:var(--border);font-weight:600;}
+
+/* Voice / Paste Quick Entry */
+.voice-btn{background:var(--accent-soft);color:var(--accent);border:1px solid #C7D2FE;}
+.voice-btn:active{background:#E0E7FF;}
+.voice-mic-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;}
+.voice-mic-btn.listening{background:var(--danger) !important;color:#fff !important;border-color:var(--danger) !important;animation:pulseRec 1.2s ease-in-out infinite;}
+@keyframes pulseRec{0%,100%{box-shadow:0 0 0 0 rgba(190,18,60,.45);}50%{box-shadow:0 0 0 8px rgba(190,18,60,0);}}
+.voice-status{font-size:12px;line-height:1.4;border-radius:10px;padding:8px 10px;background:var(--surface-alt);border:1px solid var(--border);color:var(--muted);margin-bottom:8px;}
+.voice-status.live{background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger);font-weight:600;}
+.voice-status.ok{background:#F0FDFA;border-color:#99F6E4;color:var(--primary-dark);}
+.voice-status.warn{background:var(--amber-bg);border-color:#FCD34D;color:var(--amber);}
+.vp-chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 8px;}
+.vp-chip{border:1px solid var(--border);background:var(--surface-alt);color:var(--text);border-radius:999px;padding:4px 9px;font-size:11.5px;font-weight:600;cursor:pointer;}
+.vp-chip:active{background:var(--border);}
+.vp-item{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface-alt);margin-bottom:7px;cursor:pointer;}
+.vp-item.checked{border-color:var(--primary);background:#F0FDFA;}
+.vp-item.exists{border-color:#FCD34D;background:#FFFBEB;}
+.vp-item input[type=checkbox]{width:18px;height:18px;margin-top:2px;accent-color:var(--primary);flex-shrink:0;}
+.vp-body{flex:1;min-width:0;}
+.vp-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;}
+.vp-top strong{font-size:13.5px;}
+.vp-meta{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.35;}
+.vp-err{font-size:12px;color:var(--danger);background:var(--danger-bg);border:1px solid var(--danger-border);border-radius:10px;padding:7px 10px;margin-bottom:6px;}
+.vp-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;}
+.vp-badge{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--surface);border:1px solid var(--border);color:var(--text);}
+.vp-badge.warn{background:var(--amber-bg);color:var(--amber);border-color:#FCD34D;}
+.vp-badge.grp{background:var(--accent-soft);color:var(--accent);border-color:#C7D2FE;}
+.vp-badge.trakt{background:#FEF3C7;color:#92400E;border-color:#FDE68A;}
+.vp-badge.auto{background:#E0F2FE;color:#0369A1;border-color:#BAE6FD;}
+
 /* Print only Tidrapport A4 */
 @media print{
   @page{size:A4 portrait;margin:10mm;}
@@ -250,13 +287,16 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
 <div class="topbar">
   <div class="topbar-in">
     <div class="brand">
-      <div class="brand-badge">МО</div>
+      <div class="brand-badge" id="brandBadge">МО</div>
       <div class="brand-txt">
-        <strong>Мій Облік</strong>
+        <strong id="brandTitle">Мій Облік</strong>
         <span id="brandSub">Tidrapport · Tabell 32 (2027) · Відпускні 13%</span>
       </div>
     </div>
     <div style="display:flex;gap:6px;align-items:center;">
+      <button class="lang-pill" id="btnLangToggle" type="button" title="Мова / Language" aria-label="Мова / Language">
+        <span class="lp-opt on" id="lpUk">UA</span><span class="lp-sep">|</span><span class="lp-opt" id="lpEn">EN</span>
+      </button>
       <button class="icon-btn" id="btnPrivacy" title="Приховати/показати суми" aria-label="Приватність">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
@@ -278,41 +318,42 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
   <section class="panel active" id="tab-cal">
     <div class="card hero" style="padding:12px;">
       <div class="stats-grid four">
-        <div class="stat"><span class="k">Годин</span><span class="v" id="calStatHours">0</span></div>
-        <div class="stat"><span class="k">Днів</span><span class="v" id="calStatDays">0</span></div>
-        <div class="stat"><span class="k">Тракт.</span><span class="v" id="calStatTrakt">0</span></div>
-        <div class="stat"><span class="k">Черв.</span><span class="v" id="calStatRed">0</span></div>
+        <div class="stat"><span class="k" data-i18n="statHours">Годин</span><span class="v" id="calStatHours">0</span></div>
+        <div class="stat"><span class="k" data-i18n="statDays">Днів</span><span class="v" id="calStatDays">0</span></div>
+        <div class="stat"><span class="k" data-i18n="statTrakt">Тракт.</span><span class="v" id="calStatTrakt">0</span></div>
+        <div class="stat"><span class="k" data-i18n="statRed">Черв.</span><span class="v" id="calStatRed">0</span></div>
       </div>
     </div>
 
     <div class="card">
-      <div class="cal-wk">
+      <div class="cal-wk" id="calWk">
         <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div>
         <div class="wknd">Сб</div><div class="wknd">Нд</div>
       </div>
       <div class="cal-grid" id="calGrid"></div>
       <div class="legend">
-        <span><i class="dot" style="background:var(--primary)"></i> Офіційно</span>
-        <span><i class="dot g"></i> Окрема група</span>
-        <span><i class="dot day"></i> За день</span>
-        <span><i class="dot t"></i> Трактаменте</span>
-        <span><i class="dot" style="background:var(--danger)"></i> Червоний день</span>
+        <span><i class="dot" style="background:var(--primary)"></i> <span data-i18n="legOfficial">Офіційно</span></span>
+        <span><i class="dot g"></i> <span data-i18n="legGroup">Окрема група</span></span>
+        <span><i class="dot day"></i> <span data-i18n="legDayRate">За день</span></span>
+        <span><i class="dot t"></i> <span data-i18n="legTrakt">Трактаменте</span></span>
+        <span><i class="dot" style="background:var(--danger)"></i> <span data-i18n="legRed">Червоний день</span></span>
       </div>
     </div>
 
     <div class="btn-row" style="margin-bottom:12px;">
-      <button class="btn primary" id="btnAddToday">+ Додати / редагувати день</button>
+      <button class="btn primary" id="btnAddToday" data-i18n="btnAddToday">+ Додати / редагувати день</button>
+      <button class="btn voice-btn" id="btnVoiceOpen" style="flex:0.85;" data-i18n="btnVoiceOpen">🎤 Голос / Вставити</button>
     </div>
 
     <div class="card">
       <div class="card-h">
-        <h3>Записані дні за місяць</h3>
+        <h3 data-i18n="calListTitle">Записані дні за місяць</h3>
         <span class="badge" id="calListCount">0</span>
       </div>
       <div class="seg" id="calFilterSeg">
-        <button data-filter="all" class="active">Усі</button>
-        <button data-filter="official">Офіційно</button>
-        <button data-filter="group">Окрема група</button>
+        <button data-filter="all" class="active" data-i18n="filterAll">Усі</button>
+        <button data-filter="official" data-i18n="filterOfficial">Офіційно</button>
+        <button data-filter="group" data-i18n="filterGroup">Окрема група</button>
       </div>
       <div id="calList"></div>
     </div>
@@ -322,53 +363,53 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
   <section class="panel" id="tab-report">
     <div class="card no-print">
       <div class="card-h">
-        <h3>Експорт звіту Word (Tidrapport)</h3>
+        <h3 data-i18n="repTitle">Експорт звіту Word (Tidrapport)</h3>
         <span class="badge teal">A4 · .docx</span>
       </div>
-      <p class="hint" style="margin:0 0 10px;">Формує таблицю на 1–31 число з вашими годинами, обідом, понаднормовими, проєктом, трактаменте і дизелем — прямо на iPhone, без інтернету.</p>
+      <p class="hint" style="margin:0 0 10px;" data-i18n="repHint">Формує таблицю на 1–31 число з вашими годинами, обідом, понаднормовими, проєктом, трактаменте і дизелем — прямо на iPhone, без інтернету.</p>
       <div class="btn-row" style="margin-bottom:8px;">
-        <button class="btn primary" id="btnDocx">⬇ Завантажити Word (.docx)</button>
-        <button class="btn soft" id="btnPrint">🖨 Друк / PDF</button>
+        <button class="btn primary" id="btnDocx" data-i18n="btnDocx">⬇ Завантажити Word (.docx)</button>
+        <button class="btn soft" id="btnPrint" data-i18n="btnPrint">🖨 Друк / PDF</button>
       </div>
       <div class="btn-row">
-        <button class="btn outline sm" id="btnClearMonth">Очистити цей місяць</button>
+        <button class="btn outline sm" id="btnClearMonth" data-i18n="btnClearMonth">Очистити цей місяць</button>
       </div>
     </div>
 
     <div class="card no-print">
       <div class="card-h">
-        <h3>Трактаменте та дизель (Reseersättning)</h3>
+        <h3 data-i18n="expTitle">Трактаменте та дизель (Reseersättning)</h3>
         <span class="badge amber" id="repAllowTotalBadge">0 kr</span>
       </div>
       <div class="field-row">
         <div class="field">
-          <label>Днів трактаменте (авто з календаря: <span id="traktAutoLbl">0</span>)</label>
-          <input type="number" step="0.5" min="0" id="inpTraktOverride" placeholder="Авто">
+          <label><span data-i18n="traktDaysLbl">Днів трактаменте (авто з календаря:</span> <span id="traktAutoLbl">0</span>)</label>
+          <input type="number" step="0.5" min="0" id="inpTraktOverride" placeholder="Авто" data-i18n-ph="phAuto">
         </div>
         <div class="field">
-          <label>Ставка тракт. (разом, kr)</label>
+          <label data-i18n="traktRateLbl">Ставка тракт. (разом, kr)</label>
           <input type="text" id="inpTraktRateView" readonly>
         </div>
       </div>
-      <div class="hint" style="margin:-4px 0 10px;">Якщо залишити поле порожнім, беруться відмітки «Трактаменте» з кожного дня в календарі.</div>
+      <div class="hint" style="margin:-4px 0 10px;" data-i18n="traktOverrideHint">Якщо залишити поле порожнім, беруться відмітки «Трактаменте» з кожного дня в календарі.</div>
 
       <div class="field-row" style="grid-template-columns:1fr 1.2fr auto;align-items:end;gap:6px;">
         <div class="field" style="margin:0;">
-          <label>Сума (kr)</label>
+          <label data-i18n="expAmtLbl">Сума (kr)</label>
           <input type="number" step="1" min="0" id="inpExpAmt" placeholder="0">
         </div>
         <div class="field" style="margin:0;">
-          <label>Примітка</label>
-          <input type="text" id="inpExpNote" placeholder="Напр. проїзд, чеки">
+          <label data-i18n="expNoteLbl">Примітка</label>
+          <input type="text" id="inpExpNote" placeholder="Напр. проїзд, чеки" data-i18n-ph="phExpNote">
         </div>
-        <button class="btn primary sm" id="btnAddExp" style="height:40px;">+ Додати</button>
+        <button class="btn primary sm" id="btnAddExp" style="height:40px;" data-i18n="btnAddExp">+ Додати</button>
       </div>
       <div id="expList" style="margin-top:8px;"></div>
     </div>
 
     <div class="card">
       <div class="card-h no-print">
-        <h3>Попередній перегляд (як у Word)</h3>
+        <h3 data-i18n="previewTitle">Попередній перегляд (як у Word)</h3>
         <span class="badge" id="repPayNoteBadge"></span>
       </div>
       <div class="tid-preview-wrap" id="tidPreview"></div>
@@ -378,38 +419,38 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
   <!-- TAB 3: SALARY & LÖNEBESKED -->
   <section class="panel" id="tab-salary">
     <div id="noRateWarn" class="card warn-card" style="display:none;">
-      <strong style="font-size:14px;display:block;margin-bottom:4px;">Вкажіть погодинну/денну ставку</strong>
-      <div class="hint" style="margin-bottom:8px;">Щоб автоматично порахувати Lönebesked, податок Skattetabell та відпускні, задайте ставку в Налаштуваннях.</div>
-      <button class="btn primary sm" id="btnGoSettings">Перейти в налаштування</button>
+      <strong style="font-size:14px;display:block;margin-bottom:4px;" data-i18n="noRateTitle">Вкажіть погодинну/денну ставку</strong>
+      <div class="hint" style="margin-bottom:8px;" data-i18n="noRateHint">Щоб автоматично порахувати Lönebesked, податок Skattetabell та відпускні, задайте ставку в Налаштуваннях.</div>
+      <button class="btn primary sm" id="btnGoSettings" data-i18n="btnGoSettings">Перейти в налаштування</button>
     </div>
 
     <div class="card">
       <div class="card-h">
-        <h3>Lönebesked (офіційна частина)</h3>
+        <h3 data-i18n="salOffTitle">Lönebesked (офіційна частина)</h3>
         <span class="badge teal" id="salTaxBadge">Tabell 32</span>
       </div>
       <div class="field-row">
         <div class="field">
-          <label>Години Pay в Lönebesked (необ.)</label>
-          <input type="number" step="0.25" min="0" id="inpPayOverride" placeholder="Авто">
+          <label data-i18n="payOverrideLbl">Години Pay в Lönebesked (необ.)</label>
+          <input type="number" step="0.25" min="0" id="inpPayOverride" placeholder="Авто" data-i18n-ph="phAuto">
         </div>
         <div class="field">
-          <label>Точний податок з PDF (kr)</label>
-          <input type="number" step="1" min="0" id="inpTaxOverride" placeholder="Авто">
+          <label data-i18n="taxOverrideLbl">Точний податок з PDF (kr)</label>
+          <input type="number" step="1" min="0" id="inpTaxOverride" placeholder="Авто" data-i18n-ph="phAuto">
         </div>
       </div>
-      <div class="hint" style="margin:-4px 0 8px;">Якщо в Word-звіті більше годин, ніж оплачується в Lönebesked, введіть кількість оплачуваних годин — різниця автоматично піде в «Окрему групу» нижче.</div>
+      <div class="hint" style="margin:-4px 0 8px;" data-i18n="payOverrideHint">Якщо в Word-звіті більше годин, ніж оплачується в Lönebesked, введіть кількість оплачуваних годин — різниця автоматично піде в «Окрему групу» нижче.</div>
 
       <div id="lonebeskedBody"></div>
     </div>
 
     <div class="card">
       <div class="card-h">
-        <h3>Відпускні (<span id="vacPctHdr">13</span>% Semesterersättning)</h3>
+        <h3><span data-i18n="vacTitle">Відпускні</span> (<span id="vacPctHdr">13</span>% Semesterersättning)</h3>
         <span class="badge amber" id="vacModeBadge">В резерв</span>
       </div>
       <div class="field">
-        <label>Фактично виплачені відпускні цього місяця (kr, необ.)</label>
+        <label data-i18n="vacPayoutLbl">Фактично виплачені відпускні цього місяця (kr, необ.)</label>
         <input type="number" step="1" min="0" id="inpVacPayout" placeholder="0">
       </div>
       <div id="vacBody"></div>
@@ -417,7 +458,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
 
     <div class="card group-card">
       <div class="card-h">
-        <h3>Окрема група (лише для мене)</h3>
+        <h3 data-i18n="grpTitle">Окрема група (лише для мене)</h3>
         <span class="badge indigo" id="grpHoursBadge">0 год</span>
       </div>
       <div id="groupBody"></div>
@@ -425,7 +466,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
 
     <div class="card hero">
       <div class="card-h" style="margin-bottom:6px;">
-        <h3 style="color:#fff;">Разом за місяць (на руки)</h3>
+        <h3 style="color:#fff;" data-i18n="grandNetTitle">Разом за місяць (на руки)</h3>
         <span class="badge" style="background:rgba(255,255,255,.18);color:#fff;border:none;" id="salAllHoursBadge">0 год</span>
       </div>
       <div style="font-size:28px;font-weight:800;margin-bottom:6px;" class="money" id="salGrandNet">0 kr</div>
@@ -434,14 +475,14 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
 
     <div class="card">
       <div class="card-h">
-        <h3>Усі 12 місяців окремо</h3>
+        <h3 data-i18n="all12Title">Усі 12 місяців окремо</h3>
         <span class="badge" id="yearTagSal"></span>
       </div>
       <div class="bars" id="salBars"></div>
       <div style="display:flex;gap:10px;font-size:11px;color:var(--muted);margin-bottom:10px;">
-        <span><i class="dot" style="background:var(--primary)"></i> На руки</span>
-        <span><i class="dot" style="background:var(--accent)"></i> Окрема група</span>
-        <span><i class="dot" style="background:#F43F5E"></i> Податок</span>
+        <span><i class="dot" style="background:var(--primary)"></i> <span data-i18n="barNet">На руки</span></span>
+        <span><i class="dot" style="background:var(--accent)"></i> <span data-i18n="barGrp">Окрема група</span></span>
+        <span><i class="dot" style="background:#F43F5E"></i> <span data-i18n="barTax">Податок</span></span>
       </div>
       <div id="allMonthsList"></div>
     </div>
@@ -450,17 +491,17 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
   <!-- TAB 4: YEARLY REPORT -->
   <section class="panel" id="tab-year">
     <div class="card hero">
-      <div style="font-size:12px;opacity:.85;font-weight:700;text-transform:uppercase;">Відпрацьовано за <span id="yrLabel"></span> рік</div>
+      <div style="font-size:12px;opacity:.85;font-weight:700;text-transform:uppercase;"><span data-i18n="yrHeroPre">Відпрацьовано за</span> <span id="yrLabel"></span> <span data-i18n="yrHeroPost">рік</span></div>
       <div style="font-size:34px;font-weight:800;margin:4px 0 8px;" id="yrTotalHours">0 год</div>
       <div class="stats-grid">
-        <div class="stat"><span class="k">Офіційні (Pay)</span><span class="v" id="yrOffHours">0 год</span></div>
-        <div class="stat"><span class="k">Окрема група</span><span class="v" id="yrGrpHours">0 год</span></div>
-        <div class="stat"><span class="k">Робочих днів</span><span class="v" id="yrDays">0</span></div>
-        <div class="stat"><span class="k">У червоні дні</span><span class="v" id="yrRedDays">0</span></div>
+        <div class="stat"><span class="k" data-i18n="yrOffLbl">Офіційні (Pay)</span><span class="v" id="yrOffHours">0 год</span></div>
+        <div class="stat"><span class="k" data-i18n="yrGrpLbl">Окрема група</span><span class="v" id="yrGrpHours">0 год</span></div>
+        <div class="stat"><span class="k" data-i18n="yrDaysLbl">Робочих днів</span><span class="v" id="yrDays">0</span></div>
+        <div class="stat"><span class="k" data-i18n="yrRedLbl">У червоні дні</span><span class="v" id="yrRedDays">0</span></div>
       </div>
       <div id="yrGoalWrap" style="margin-top:10px;display:none;">
         <div style="display:flex;justify-content:space-between;font-size:12px;opacity:.9;">
-          <span>Ціль року</span><span id="yrGoalTxt">—</span>
+          <span data-i18n="yrGoalLbl">Ціль року</span><span id="yrGoalTxt">—</span>
         </div>
         <div class="prog-bg"><div class="prog-fill" id="yrGoalFill" style="width:0%"></div></div>
       </div>
@@ -468,148 +509,159 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
 
     <div class="card">
       <div class="card-h">
-        <h3>Фінансовий підсумок за рік</h3>
-        <span class="badge teal">Офіційно + Окрема група</span>
+        <h3 data-i18n="yrFinTitle">Фінансовий підсумок за рік</h3>
+        <span class="badge teal" data-i18n="yrFinBadge">Офіційно + Окрема група</span>
       </div>
       <div id="yrFinBody"></div>
     </div>
 
     <div class="card">
       <div class="card-h">
-        <h3>Резервна копія та експорт</h3>
+        <h3 data-i18n="backupTitle">Резервна копія та експорт</h3>
       </div>
       <div class="btn-row" style="margin-bottom:8px;">
         <button class="btn soft" id="btnCsv">CSV (Excel)</button>
-        <button class="btn outline" id="btnJsonExport">Копія JSON</button>
+        <button class="btn outline" id="btnJsonExport" data-i18n="btnJsonExport">Копія JSON</button>
       </div>
-      <button class="btn outline" id="btnJsonImport">Імпорт JSON (відновити з копії)</button>
+      <button class="btn outline" id="btnJsonImport" data-i18n="btnJsonImport">Імпорт JSON (відновити з копії)</button>
       <input type="file" id="fileJsonImport" accept=".json,application/json" style="display:none;">
-      <div class="hint" style="margin-top:8px;">Усі ваші дані зберігаються лише локально в пам'яті цього браузера (Safari) на вашому iPhone. Робіть резервну копію JSON раз на місяць.</div>
+      <div class="hint" style="margin-top:8px;" data-i18n="backupHint">Усі ваші дані зберігаються лише локально в пам'яті цього браузера (Safari) на вашому iPhone. Робіть резервну копію JSON раз на місяць.</div>
     </div>
   </section>
 
   <!-- TAB 5: SETTINGS -->
   <section class="panel" id="tab-settings">
     <div class="card">
-      <div class="card-h"><h3>Дані для Word-звіту (Tidrapport)</h3></div>
+      <div class="card-h"><h3 data-i18n="setLangTitle">Мова інтерфейсу / Language</h3></div>
+      <div class="field" style="margin-bottom:0;">
+        <select id="setLang">
+          <option value="uk">Українська (UA)</option>
+          <option value="en">English (EN)</option>
+        </select>
+      </div>
+      <div class="hint" style="margin-top:6px;" data-i18n="setLangHint">Звіт Word (Tidrapport) завжди формується шведською мовою.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3 data-i18n="setWordTitle">Дані для Word-звіту (Tidrapport)</h3></div>
       <div class="field">
-        <label>Ім'я та прізвище (Namn)</label>
-        <input type="text" id="setName" placeholder="Введіть ваше ім'я">
+        <label data-i18n="setNameLbl">Ім'я та прізвище (Namn)</label>
+        <input type="text" id="setName" placeholder="Введіть ваше ім'я" data-i18n-ph="phName">
       </div>
       <div class="field-row">
         <div class="field">
-          <label>Компанія</label>
-          <input type="text" id="setCompany" placeholder="Назва компанії">
+          <label data-i18n="setCompanyLbl">Компанія</label>
+          <input type="text" id="setCompany" placeholder="Назва компанії" data-i18n-ph="phCompany">
         </div>
         <div class="field">
-          <label>Затвердив (Godkänd av)</label>
-          <input type="text" id="setApprovedBy" placeholder="(необов'язково)">
+          <label data-i18n="setApprovedLbl">Затвердив (Godkänd av)</label>
+          <input type="text" id="setApprovedBy" placeholder="(необов'язково)" data-i18n-ph="phOptional">
         </div>
       </div>
       <div class="field-row">
         <div class="field">
-          <label>Обід за замовч. (хв)</label>
+          <label data-i18n="setLunchLbl">Обід за замовч. (хв)</label>
           <input type="number" id="setDefaultLunch" min="0" step="5">
         </div>
         <div class="field">
-          <label>Округлення годин</label>
+          <label data-i18n="setRoundLbl">Округлення годин</label>
           <select id="setRounding">
-            <option value="exact">Точно</option>
-            <option value="0.25">До 0.25 год</option>
-            <option value="0.5">До 0.5 год</option>
+            <option value="exact" data-i18n="optExact">Точно</option>
+            <option value="0.25" data-i18n="optRound25">До 0.25 год</option>
+            <option value="0.5" data-i18n="optRound50">До 0.5 год</option>
           </select>
         </div>
       </div>
       <div class="field">
-        <label>Логотип компанії для Word (необов'язково, збережеться лише на телефоні)</label>
+        <label data-i18n="setLogoLbl">Логотип компанії для Word (необов'язково, збережеться лише на телефоні)</label>
         <div class="btn-row">
-          <button class="btn outline sm" id="btnPickLogo">Завантажити логотип</button>
-          <button class="btn danger sm" id="btnRemoveLogo" style="display:none;">Прибрати логотип</button>
+          <button class="btn outline sm" id="btnPickLogo" data-i18n="btnPickLogo">Завантажити логотип</button>
+          <button class="btn danger sm" id="btnRemoveLogo" style="display:none;" data-i18n="btnRemoveLogo">Прибрати логотип</button>
         </div>
         <input type="file" id="fileLogo" accept="image/png,image/jpeg" style="display:none;">
         <div id="logoPreview" style="margin-top:8px;"></div>
       </div>
       <div class="field">
-        <label>Швидкі об'єкти / проєкти</label>
+        <label data-i18n="setProjLbl">Швидкі об'єкти / проєкти</label>
         <div class="chips" id="setProjectsChips"></div>
         <div style="display:flex;gap:6px;">
-          <input type="text" id="inpNewProject" placeholder="Назва проєкту або об'єкта">
+          <input type="text" id="inpNewProject" placeholder="Назва проєкту або об'єкта" data-i18n-ph="phProj">
           <button class="btn primary sm" id="btnAddProject">+</button>
         </div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-h"><h3>Ставки та 13% відпускні</h3></div>
+      <div class="card-h"><h3 data-i18n="setRatesTitle">Ставки та 13% відпускні</h3></div>
       <div class="field-row">
         <div class="field">
-          <label>Погодинна ставка (kr/год)</label>
-          <input type="number" step="0.01" min="0" id="setHourlyRate" placeholder="Введіть ставку">
+          <label data-i18n="setHourlyLbl">Погодинна ставка (kr/год)</label>
+          <input type="number" step="0.01" min="0" id="setHourlyRate" placeholder="Введіть ставку" data-i18n-ph="phRate">
         </div>
         <div class="field">
-          <label>Денна ставка («За день», kr)</label>
-          <input type="number" step="0.01" min="0" id="setDayRate" placeholder="Авто 8 × год.">
+          <label data-i18n="setDayRateLbl">Денна ставка («За день», kr)</label>
+          <input type="number" step="0.01" min="0" id="setDayRate" placeholder="Авто 8 × год." data-i18n-ph="phDayRate">
         </div>
       </div>
       <div class="field-row">
         <div class="field">
-          <label>Годин у режимі «За день»</label>
+          <label data-i18n="setDefDayHLbl">Годин у режимі «За день»</label>
           <input type="number" step="0.5" min="1" id="setDefaultDayHours" value="8">
         </div>
         <div class="field">
-          <label>Відсоток відпускних (%)</label>
+          <label data-i18n="setVacPctLbl">Відсоток відпускних (%)</label>
           <input type="number" step="0.1" min="0" id="setVacPct" value="13">
         </div>
       </div>
       <div class="field">
-        <label>Як рахувати відпускні (13%)?</label>
+        <label data-i18n="setVacModeLbl">Як рахувати відпускні (13%)?</label>
         <select id="setVacMode">
-          <option value="reserve">+13% зверху → в накопичений резерв (окремо)</option>
-          <option value="monthly">+13% зверху → додавати в щомісячний Lönebesked</option>
-          <option value="included">13% вже входить у погодинну ставку (виділяти частку 13/113)</option>
+          <option value="reserve" data-i18n="optVacReserve">+13% зверху → в накопичений резерв (окремо)</option>
+          <option value="monthly" data-i18n="optVacMonthly">+13% зверху → додавати в щомісячний Lönebesked</option>
+          <option value="included" data-i18n="optVacIncluded">13% вже входить у погодинну ставку (виділяти частку 13/113)</option>
         </select>
       </div>
       <div class="field-row">
         <div class="field">
-          <label>Ставка окремої групи (kr/год)</label>
-          <input type="number" step="0.01" min="0" id="setGrpRate" placeholder="Як основна">
+          <label data-i18n="setGrpRateLbl">Ставка окремої групи (kr/год)</label>
+          <input type="number" step="0.01" min="0" id="setGrpRate" placeholder="Як основна" data-i18n-ph="phSameRate">
         </div>
         <div class="field">
-          <label>Податок окремої групи (%)</label>
+          <label data-i18n="setGrpTaxLbl">Податок окремої групи (%)</label>
           <input type="number" step="0.1" min="0" max="100" id="setGrpTaxPct" value="0">
         </div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-h"><h3>Трактаменте (Traktamente)</h3></div>
+      <div class="card-h"><h3 data-i18n="setTraktTitle">Трактаменте (Traktamente)</h3></div>
       <div class="field-row">
         <div class="field">
-          <label>301 Неоподатков. (kr/день)</label>
+          <label data-i18n="setTraktFreeLbl">301 Неоподатков. (kr/день)</label>
           <input type="number" step="1" min="0" id="setTraktFree" value="0">
         </div>
         <div class="field">
-          <label>320 Оподатков. (kr/день)</label>
+          <label data-i18n="setTraktTaxLbl">320 Оподатков. (kr/день)</label>
           <input type="number" step="1" min="0" id="setTraktTax" value="0">
         </div>
       </div>
-      <div class="hint">Разом за повний день: <b id="setTraktSumLbl">0 kr</b> (частина 320 входить у Bruttolön і оподатковується).</div>
+      <div class="hint"><span data-i18n="setTraktSumPre">Разом за повний день:</span> <b id="setTraktSumLbl">0 kr</b> <span data-i18n="setTraktSumPost">(частина 320 входить у Bruttolön і оподатковується).</span></div>
     </div>
 
     <div class="card">
-      <div class="card-h"><h3>Податок (Skattetabell 2027 / 2026)</h3></div>
+      <div class="card-h"><h3 data-i18n="setTaxTitle">Податок (Skattetabell 2027 / 2026)</h3></div>
       <div class="field">
-        <label>Спосіб розрахунку податку</label>
+        <label data-i18n="setTaxModeLbl">Спосіб розрахунку податку</label>
         <select id="setTaxMode">
-          <option value="tabell">Skattetabell 29–42 (офлайн 2027 / 2026)</option>
-          <option value="flat">Фіксований відсоток (%)</option>
-          <option value="custom">Власні рядки таблиці (з PDF Skatteverket)</option>
+          <option value="tabell" data-i18n="optTaxTabell">Skattetabell 29–42 (офлайн 2027 / 2026)</option>
+          <option value="flat" data-i18n="optTaxFlat">Фіксований відсоток (%)</option>
+          <option value="custom" data-i18n="optTaxCustom">Власні рядки таблиці (з PDF Skatteverket)</option>
         </select>
       </div>
       <div id="wrapSkvTabell">
         <div class="field-row">
           <div class="field">
-            <label>Номер таблиці</label>
+            <label data-i18n="setTaxTableLbl">Номер таблиці</label>
             <select id="setTaxTable">
               <option value="29">Tabell 29</option>
               <option value="30">Tabell 30</option>
@@ -628,61 +680,61 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
             </select>
           </div>
           <div class="field">
-            <label>Рік таблиці</label>
+            <label data-i18n="setTaxYearLbl">Рік таблиці</label>
             <select id="setTaxYear">
               <option value="2027">2027 (SKVFS 2026:19)</option>
               <option value="2026">2026</option>
-              <option value="auto">Авто за роком місяця</option>
+              <option value="auto" data-i18n="optTaxYearAuto">Авто за роком місяця</option>
             </select>
           </div>
         </div>
         <div class="field">
-          <label>Колонка Skattetabell</label>
+          <label data-i18n="setTaxColLbl">Колонка Skattetabell</label>
           <select id="setTaxCol">
-            <option value="1">Kolumn 1 — зарплата (до 67 р. у 2027 / до 66 у 2026)</option>
-            <option value="5">Kolumn 5 — a-kassa та інші виплати без jobbskatteavdrag</option>
-            <option value="6">Kolumn 6 — пенсія / допомога (до 67 р. у 2027)</option>
+            <option value="1" data-i18n="optTaxCol1">Kolumn 1 — зарплата (до 67 р. у 2027 / до 66 у 2026)</option>
+            <option value="5" data-i18n="optTaxCol5">Kolumn 5 — a-kassa та інші виплати без jobbskatteavdrag</option>
+            <option value="6" data-i18n="optTaxCol6">Kolumn 6 — пенсія / допомога (до 67 р. у 2027)</option>
           </select>
         </div>
         <div class="hint" id="taxPreviewHint" style="background:#F0FDFA;border:1px solid #99F6E4;border-radius:8px;padding:7px 9px;color:#115E59;margin-bottom:6px;"></div>
       </div>
       <div class="field" id="wrapFlatTax" style="display:none;">
-        <label>Фіксований податок (%)</label>
+        <label data-i18n="setFlatTaxLbl">Фіксований податок (%)</label>
         <input type="number" step="0.1" min="0" max="100" id="setFlatTaxPct" value="20">
       </div>
       <div class="field" id="wrapCustomTax" style="display:none;">
-        <label>Формат: <code>мін_сума, макс_сума, податок</code> (по рядку, у кронах)</label>
-        <textarea id="setCustomTaxText" rows="5" placeholder="від,до,податок (напр. 25001,25400,4300)"></textarea>
+        <label data-i18n="setCustomTaxLbl">Формат: <code>мін_сума, макс_сума, податок</code> (по рядку, у кронах)</label>
+        <textarea id="setCustomTaxText" rows="5" placeholder="від,до,податок (напр. 25001,25400,4300)" data-i18n-ph="phCustomTax"></textarea>
       </div>
-      <div class="hint">Усі загальні таблиці 29–42 (кол. 1, 5 і 6) працюють офлайн на основі параметрів Skatteverket 2027 (SKVFS 2026:19) і 2026 років. Для колонок 2, 3, 4 або точних сум із PDF можна задати податок вручну в Lönebesked або вставити власні рядки.</div>
+      <div class="hint" data-i18n="setTaxHint">Усі загальні таблиці 29–42 (кол. 1, 5 і 6) працюють офлайн на основі параметрів Skatteverket 2027 (SKVFS 2026:19) і 2026 років. Для колонок 2, 3, 4 або точних сум із PDF можна задати податок вручну в Lönebesked або вставити власні рядки.</div>
     </div>
 
     <div class="card">
-      <div class="card-h"><h3>Власні червоні дні</h3></div>
+      <div class="card-h"><h3 data-i18n="setHolTitle">Власні червоні дні</h3></div>
       <div class="field-row" style="grid-template-columns:1fr 1.2fr auto;align-items:end;gap:6px;">
-        <div class="field" style="margin:0;"><label>Дата</label><input type="date" id="inpHolDate"></div>
-        <div class="field" style="margin:0;"><label>Назва</label><input type="text" id="inpHolName" placeholder="Свято / вихідний"></div>
+        <div class="field" style="margin:0;"><label data-i18n="setHolDateLbl">Дата</label><input type="date" id="inpHolDate"></div>
+        <div class="field" style="margin:0;"><label data-i18n="setHolNameLbl">Назва</label><input type="text" id="inpHolName" placeholder="Свято / вихідний" data-i18n-ph="phHolName"></div>
         <button class="btn danger sm" id="btnAddHol" style="height:40px;">+</button>
       </div>
       <div id="customHolList" style="margin-top:8px;"></div>
     </div>
 
     <div class="card">
-      <div class="card-h"><h3>Ціль та приватність</h3></div>
+      <div class="card-h"><h3 data-i18n="setPrivTitle">Ціль та приватність</h3></div>
       <div class="field">
-        <label>Річна ціль годин (необ.)</label>
-        <input type="number" step="10" min="0" id="setYearGoal" placeholder="Напр. 1800">
+        <label data-i18n="setGoalLbl">Річна ціль годин (необ.)</label>
+        <input type="number" step="10" min="0" id="setYearGoal" placeholder="Напр. 1800" data-i18n-ph="phGoal">
       </div>
-      <label class="checkline"><input type="checkbox" id="setStartBlurred"> Приховувати (розмивати) суми при відкритті додатка</label>
+      <label class="checkline"><input type="checkbox" id="setStartBlurred"> <span data-i18n="setBlurLbl">Приховувати (розмивати) суми при відкритті додатка</span></label>
       <div class="kv" style="margin-top:6px;">
-        <div class="label">PIN-код (4 цифри)<small id="pinStatusLbl">Вимкнено</small></div>
+        <div class="label"><span data-i18n="pinCodeLbl">PIN-код (4 цифри)</span><small id="pinStatusLbl">Вимкнено</small></div>
         <div style="display:flex;gap:6px;">
-          <button class="btn outline sm" id="btnSetPin">Задати</button>
-          <button class="btn danger sm" id="btnClearPin" style="display:none;">Вимк.</button>
+          <button class="btn outline sm" id="btnSetPin" data-i18n="btnSetPin">Задати</button>
+          <button class="btn danger sm" id="btnClearPin" style="display:none;" data-i18n="btnClearPin">Вимк.</button>
         </div>
       </div>
-      <button class="btn primary" id="btnSaveSettings" style="margin-top:12px;">Зберегти налаштування</button>
-      <div class="hint" style="margin-top:8px;">Не вводьте personnummer, номер банківської картки чи домашню адресу — у файлі коду вони не зберігаються, а дані налаштувань живуть лише локально у вашому браузері.</div>
+      <button class="btn primary" id="btnSaveSettings" style="margin-top:12px;" data-i18n="btnSaveSettings">Зберегти налаштування</button>
+      <div class="hint" style="margin-top:8px;" data-i18n="setPrivHint">Не вводьте personnummer, номер банківської картки чи домашню адресу — у файлі коду вони не зберігаються, а дані налаштувань живуть лише локально у вашому браузері.</div>
     </div>
   </section>
 </div>
@@ -692,23 +744,23 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
   <div class="bnav-in">
     <button data-tab="cal" class="active">
       <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      Календар
+      <span data-i18n="navCal">Календар</span>
     </button>
     <button data-tab="report">
       <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
-      Word звіт
+      <span data-i18n="navReport">Word звіт</span>
     </button>
     <button data-tab="salary">
       <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-      Зарплата
+      <span data-i18n="navSalary">Зарплата</span>
     </button>
     <button data-tab="year">
       <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-      Рік
+      <span data-i18n="navYear">Рік</span>
     </button>
     <button data-tab="settings">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      Налашт.
+      <span data-i18n="navSettings">Налашт.</span>
     </button>
   </div>
 </nav>
@@ -725,26 +777,26 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     </div>
 
     <div class="field">
-      <label>Оплата дня</label>
+      <label data-i18n="dmPayTypeLbl">Оплата дня</label>
       <div class="seg" id="dmPayTypeSeg">
-        <button type="button" data-val="hourly" class="active">За годину</button>
-        <button type="button" data-val="day">За день (фікс. 8 год)</button>
+        <button type="button" data-val="hourly" class="active" data-i18n="dmHourly">За годину</button>
+        <button type="button" data-val="day" data-i18n="dmDayFixed">За день (фікс. 8 год)</button>
       </div>
     </div>
 
     <div class="field-row three">
       <div class="field"><label>Tid in</label><input type="time" id="dmIn"></div>
       <div class="field"><label>Tid ut</label><input type="time" id="dmOut"></div>
-      <div class="field"><label>Обід (хв)</label><input type="number" min="0" step="5" id="dmLunch" placeholder="30"></div>
+      <div class="field"><label data-i18n="dmLunchLbl">Обід (хв)</label><input type="number" min="0" step="5" id="dmLunch" placeholder="30"></div>
     </div>
 
     <div class="field-row three">
       <div class="field">
-        <label>Normala (год)</label>
-        <input type="number" step="0.25" min="0" id="dmNorm" placeholder="Авто / 8">
+        <label data-i18n="dmNormLbl">Normala (год)</label>
+        <input type="number" step="0.25" min="0" id="dmNorm" placeholder="Авто / 8" data-i18n-ph="phNormAuto">
       </div>
       <div class="field">
-        <label>Övertid (год)</label>
+        <label data-i18n="dmOtLbl">Övertid (год)</label>
         <input type="number" step="0.25" min="0" id="dmOt" placeholder="0">
       </div>
       <div class="field">
@@ -755,44 +807,90 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     <div class="hint" id="dmCalcHint" style="margin:-4px 0 8px;">Авто: —</div>
 
     <div class="field">
-      <label>Об'єкт / Проєкт (Projekt)</label>
+      <label data-i18n="dmProjLbl">Об'єкт / Проєкт (Projekt)</label>
       <div class="chips" id="dmProjChips"></div>
-      <input type="text" id="dmProj" placeholder="Назва проєкту або об'єкта">
+      <input type="text" id="dmProj" placeholder="Назва проєкту або об'єкта" data-i18n-ph="phProj">
     </div>
 
     <div class="field">
-      <label>Трактаменте за цей день</label>
+      <label data-i18n="dmTraktLbl">Трактаменте за цей день</label>
       <div class="seg" id="dmTraktSeg">
-        <button type="button" data-val="0" class="active">Немає (0)</button>
-        <button type="button" data-val="0.5">Пів дня (0.5)</button>
-        <button type="button" data-val="1">Повний (1.0)</button>
+        <button type="button" data-val="0" class="active" data-i18n="dmTrakt0">Немає (0)</button>
+        <button type="button" data-val="0.5" data-i18n="dmTraktHalf">Пів дня (0.5)</button>
+        <button type="button" data-val="1" data-i18n="dmTraktFull">Повний (1.0)</button>
       </div>
     </div>
 
     <div class="field">
-      <label>Куди віднести цей день?</label>
+      <label data-i18n="dmGroupLbl">Куди віднести цей день?</label>
       <div class="seg" id="dmGroupSeg">
-        <button type="button" data-val="official" class="active">Офіційно (Word + Pay)</button>
-        <button type="button" data-val="word_group">В Word → Окр. група</button>
-        <button type="button" data-val="private_hidden">Окр. група (приховати)</button>
+        <button type="button" data-val="official" class="active" data-i18n="dmGrpOff">Офіційно (Word + Pay)</button>
+        <button type="button" data-val="word_group" data-i18n="dmGrpWord">В Word → Окр. група</button>
+        <button type="button" data-val="private_hidden" data-i18n="dmGrpPriv">Окр. група (приховати)</button>
       </div>
     </div>
 
     <div class="field">
-      <label>Нотатка (необ.)</label>
-      <input type="text" id="dmNote" placeholder="Лише для себе">
+      <label data-i18n="dmNoteLbl">Нотатка (необ.)</label>
+      <input type="text" id="dmNote" placeholder="Лише для себе" data-i18n-ph="phDmNote">
     </div>
 
     <div class="btn-row">
-      <button class="btn primary" id="dmSave">Зберегти день</button>
-      <button class="btn danger" id="dmDelete" style="display:none;flex:0.5;">Видалити</button>
+      <button class="btn primary" id="dmSave" data-i18n="dmSave">Зберегти день</button>
+      <button class="btn danger" id="dmDelete" style="display:none;flex:0.5;" data-i18n="dmDelete">Видалити</button>
+    </div>
+  </div>
+</div>
+
+<!-- VOICE / PASTE MODAL -->
+<div class="modal-bg" id="voiceModalBg">
+  <div class="modal">
+    <div class="modal-h">
+      <div>
+        <h3 data-i18n="vmTitle">🎤 Голос / Вставити години</h3>
+        <div class="hint" data-i18n="vmSub">Підтримує українську, англійську та формат 01.12-8</div>
+      </div>
+      <button class="close-x" id="vmClose">×</button>
+    </div>
+
+    <div class="field" style="margin-bottom:8px;">
+      <label data-i18n="vmLangLbl">Мова диктування</label>
+      <div class="seg" id="vmLangSeg">
+        <button type="button" data-val="uk" class="active">🇺🇦 Українська</button>
+        <button type="button" data-val="en">🇬🇧 English</button>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-bottom:8px;">
+      <button type="button" class="btn primary sm voice-mic-btn" id="vmMicBtn" data-i18n="vmMicStart">🎤 Говорити</button>
+      <button type="button" class="btn soft sm" id="vmPasteBtn" data-i18n="vmPaste">📋 Вставити</button>
+      <button type="button" class="btn outline sm" id="vmClearBtn" style="flex:0.55;" data-i18n="vmClear">Очист.</button>
+    </div>
+
+    <div class="voice-status" id="vmStatus"></div>
+
+    <div class="field" style="margin-bottom:6px;">
+      <label data-i18n="vmInputLbl">Текст (1 або кілька рядків)</label>
+      <textarea id="vmInput" rows="4" data-i18n-ph="phVmInput" placeholder="Напр.:&#10;сьогодні з 7 до 15:30 обід 30&#10;Dec 24 7:00-15:30 lunch 30 trakt 1&#10;01.12-8 02.12-4 03.12-8.5"></textarea>
+    </div>
+
+    <div class="vp-chips" id="vmQuickChips"></div>
+
+    <div class="btn-row" style="margin-bottom:10px;">
+      <button type="button" class="btn outline sm" id="vmParseBtn" data-i18n="vmParse">Розпізнати</button>
+    </div>
+
+    <div id="vmPreview"></div>
+
+    <div class="btn-row" style="margin-top:10px;">
+      <button type="button" class="btn primary" id="vmSaveBtn" disabled data-i18n="vmSaveNone">Зберегти вибрані (0)</button>
     </div>
   </div>
 </div>
 
 <!-- PIN LOCK -->
 <div class="pin-screen" id="pinScreen">
-  <div class="brand-badge" style="width:54px;height:54px;font-size:20px;margin-bottom:10px;">МО</div>
+  <div class="brand-badge" id="pinBadge" style="width:54px;height:54px;font-size:20px;margin-bottom:10px;">МО</div>
   <strong id="pinTitle" style="font-size:18px;">Введіть PIN-код</strong>
   <div class="hint" id="pinSub">Локальний захист на вашому телефоні</div>
   <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
@@ -800,7 +898,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
     <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
-    <button data-k="cancel" style="font-size:13px;">Скас.</button><button data-k="0">0</button><button data-k="del">⌫</button>
+    <button data-k="cancel" style="font-size:13px;" id="pinCancelBtn">Скас.</button><button data-k="0">0</button><button data-k="del">⌫</button>
   </div>
 </div>
 
@@ -812,6 +910,687 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
   const MONTHS_UA = ["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
   const MONTHS_SHORT = ["Січ","Лют","Бер","Кві","Тра","Чер","Лип","Сер","Вер","Жов","Лис","Гру"];
   const DAYS_UA = ["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
+  const I18N = {
+    uk: {
+      docTitle: "Мій Облік — Tidrapport та Зарплата",
+      brandBadge: "МО",
+      brandTitle: "Мій Облік",
+      privacyTitle: "Приховати/показати суми",
+      prevMonth: "Попередній місяць",
+      nextMonth: "Наступний місяць",
+      unitH: "год",
+      unitD: "дн.",
+      unitMin: "хв",
+      vacationShort: "Відпускні",
+      statHours: "Годин",
+      statDays: "Днів",
+      statTrakt: "Тракт.",
+      statRed: "Черв.",
+      wkDays: ["Пн","Вт","Ср","Чт","Пт","Сб","Нд"],
+      legOfficial: "Офіційно",
+      legGroup: "Окрема група",
+      legDayRate: "За день",
+      legTrakt: "Трактаменте",
+      legRed: "Червоний день",
+      btnAddToday: "+ Додати / редагувати день",
+      btnVoiceOpen: "🎤 Голос / Вставити",
+      calListTitle: "Записані дні за місяць",
+      filterAll: "Усі",
+      filterOfficial: "Офіційно",
+      filterGroup: "Окрема група",
+      emptyCal: "Поки немає записів. Натисніть будь-яке число в календарі або «+ Додати день».",
+      fixedDay: "Фікс. день",
+      manual: "Вручну",
+      traktShort: "Тракт.",
+      grpWordTag: "Word → Окр. група",
+      grpPrivTag: "Прихов. / Окр. група",
+      redDayTag: "Черв. день",
+      dayRateTag: "За день",
+      repTitle: "Експорт звіту Word (Tidrapport)",
+      repHint: "Формує таблицю на 1–31 число з вашими годинами, обідом, понаднормовими, проєктом, трактаменте і дизелем — прямо на iPhone, без інтернету.",
+      btnDocx: "⬇ Завантажити Word (.docx)",
+      btnPrint: "🖨 Друк / PDF",
+      btnClearMonth: "Очистити цей місяць",
+      expTitle: "Трактаменте та дизель (Reseersättning)",
+      traktDaysLbl: "Днів трактаменте (авто з календаря:",
+      phAuto: "Авто",
+      traktRateLbl: "Ставка тракт. (разом, kr)",
+      traktOverrideHint: "Якщо залишити поле порожнім, беруться відмітки «Трактаменте» з кожного дня в календарі.",
+      expAmtLbl: "Сума (kr)",
+      expNoteLbl: "Примітка",
+      phExpNote: "Напр. проїзд, чеки",
+      btnAddExp: "+ Додати",
+      noExpenses: "Витрат ще не додано.",
+      defaultExpense: "витрати",
+      previewTitle: "Попередній перегляд (як у Word)",
+      noRateTitle: "Вкажіть погодинну/денну ставку",
+      noRateHint: "Щоб автоматично порахувати Lönebesked, податок Skattetabell та відпускні, задайте ставку в Налаштуваннях.",
+      btnGoSettings: "Перейти в налаштування",
+      salOffTitle: "Lönebesked (офіційна частина)",
+      payOverrideLbl: "Години Pay в Lönebesked (необ.)",
+      taxOverrideLbl: "Точний податок з PDF (kr)",
+      payOverrideHint: "Якщо в Word-звіті більше годин, ніж оплачується в Lönebesked, введіть кількість оплачуваних годин — різниця автоматично піде в «Окрему групу» нижче.",
+      vacTitle: "Відпускні",
+      vacPayoutLbl: "Фактично виплачені відпускні цього місяця (kr, необ.)",
+      grpTitle: "Окрема група (лише для мене)",
+      grandNetTitle: "Разом за місяць (на руки)",
+      all12Title: "Усі 12 місяців окремо",
+      barNet: "На руки",
+      barGrp: "Окрема група",
+      barTax: "Податок",
+      yrHeroPre: "Відпрацьовано за",
+      yrHeroPost: "рік",
+      yrOffLbl: "Офіційні (Pay)",
+      yrGrpLbl: "Окрема група",
+      yrDaysLbl: "Робочих днів",
+      yrRedLbl: "У червоні дні",
+      yrGoalLbl: "Ціль року",
+      yrFinTitle: "Фінансовий підсумок за рік",
+      yrFinBadge: "Офіційно + Окрема група",
+      backupTitle: "Резервна копія та експорт",
+      btnJsonExport: "Копія JSON",
+      btnJsonImport: "Імпорт JSON (відновити з копії)",
+      backupHint: "Усі ваші дані зберігаються лише локально в пам'яті цього браузера (Safari) на вашому iPhone. Робіть резервну копію JSON раз на місяць.",
+      setLangTitle: "Мова інтерфейсу / Language",
+      setLangHint: "Звіт Word (Tidrapport) завжди формується шведською мовою.",
+      setWordTitle: "Дані для Word-звіту (Tidrapport)",
+      setNameLbl: "Ім'я та прізвище (Namn)",
+      phName: "Введіть ваше ім'я",
+      setCompanyLbl: "Компанія",
+      phCompany: "Назва компанії",
+      setApprovedLbl: "Затвердив (Godkänd av)",
+      phOptional: "(необов'язково)",
+      setLunchLbl: "Обід за замовч. (хв)",
+      setRoundLbl: "Округлення годин",
+      optExact: "Точно",
+      optRound25: "До 0.25 год",
+      optRound50: "До 0.5 год",
+      setLogoLbl: "Логотип компанії для Word (необов'язково, збережеться лише на телефоні)",
+      btnPickLogo: "Завантажити логотип",
+      btnRemoveLogo: "Прибрати логотип",
+      setProjLbl: "Швидкі об'єкти / проєкти",
+      phProj: "Назва проєкту або об'єкта",
+      setRatesTitle: "Ставки та 13% відпускні",
+      setHourlyLbl: "Погодинна ставка (kr/год)",
+      phRate: "Введіть ставку",
+      setDayRateLbl: "Денна ставка («За день», kr)",
+      phDayRate: "Авто 8 × год.",
+      setDefDayHLbl: "Годин у режимі «За день»",
+      setVacPctLbl: "Відсоток відпускних (%)",
+      setVacModeLbl: "Як рахувати відпускні (13%)?",
+      optVacReserve: "+13% зверху → в накопичений резерв (окремо)",
+      optVacMonthly: "+13% зверху → додавати в щомісячний Lönebesked",
+      optVacIncluded: "13% вже входить у погодинну ставку (виділяти частку 13/113)",
+      setGrpRateLbl: "Ставка окремої групи (kr/год)",
+      phSameRate: "Як основна",
+      setGrpTaxLbl: "Податок окремої групи (%)",
+      setTraktTitle: "Трактаменте (Traktamente)",
+      setTraktFreeLbl: "301 Неоподатков. (kr/день)",
+      setTraktTaxLbl: "320 Оподатков. (kr/день)",
+      setTraktSumPre: "Разом за повний день:",
+      setTraktSumPost: "(частина 320 входить у Bruttolön і оподатковується).",
+      setTaxTitle: "Податок (Skattetabell 2027 / 2026)",
+      setTaxModeLbl: "Спосіб розрахунку податку",
+      optTaxTabell: "Skattetabell 29–42 (офлайн 2027 / 2026)",
+      optTaxFlat: "Фіксований відсоток (%)",
+      optTaxCustom: "Власні рядки таблиці (з PDF Skatteverket)",
+      setTaxTableLbl: "Номер таблиці",
+      setTaxYearLbl: "Рік таблиці",
+      optTaxYearAuto: "Авто за роком місяця",
+      setTaxColLbl: "Колонка Skattetabell",
+      optTaxCol1: "Kolumn 1 — зарплата (до 67 р. у 2027 / до 66 у 2026)",
+      optTaxCol5: "Kolumn 5 — a-kassa та інші виплати без jobbskatteavdrag",
+      optTaxCol6: "Kolumn 6 — пенсія / допомога (до 67 р. у 2027)",
+      setFlatTaxLbl: "Фіксований податок (%)",
+      setCustomTaxLbl: "Формат: <code>мін_сума, макс_сума, податок</code> (по рядку, у кронах)",
+      phCustomTax: "від,до,податок (напр. 25001,25400,4300)",
+      setTaxHint: "Усі загальні таблиці 29–42 (кол. 1, 5 і 6) працюють офлайн на основі параметрів Skatteverket 2027 (SKVFS 2026:19) і 2026 років. Для колонок 2, 3, 4 або точних сум із PDF можна задати податок вручну в Lönebesked або вставити власні рядки.",
+      setHolTitle: "Власні червоні дні",
+      setHolDateLbl: "Дата",
+      setHolNameLbl: "Назва",
+      phHolName: "Свято / вихідний",
+      noCustomHol: "Немає власних червоних днів (шведські свята Röda dagar вже увімкнені автоматично).",
+      setPrivTitle: "Ціль та приватність",
+      setGoalLbl: "Річна ціль годин (необ.)",
+      phGoal: "Напр. 1800",
+      setBlurLbl: "Приховувати (розмивати) суми при відкритті додатка",
+      pinCodeLbl: "PIN-код (4 цифри)",
+      pinOn: "Увімкнено",
+      pinOff: "Вимкнено",
+      btnSetPin: "Задати",
+      btnClearPin: "Вимк.",
+      btnSaveSettings: "Зберегти налаштування",
+      setPrivHint: "Не вводьте personnummer, номер банківської картки чи домашню адресу — у файлі коду вони не зберігаються, а дані налаштувань живуть лише локально у вашому браузері.",
+      navCal: "Календар",
+      navReport: "Word звіт",
+      navSalary: "Зарплата",
+      navYear: "Рік",
+      navSettings: "Налашт.",
+      dmPayTypeLbl: "Оплата дня",
+      dmHourly: "За годину",
+      dmDayFixed: "За день (фікс. 8 год)",
+      dmLunchLbl: "Обід (хв)",
+      dmNormLbl: "Normala (год)",
+      phNormAuto: "Авто / 8",
+      dmOtLbl: "Övertid (год)",
+      dmProjLbl: "Об'єкт / Проєкт (Projekt)",
+      dmTraktLbl: "Трактаменте за цей день",
+      dmTrakt0: "Немає (0)",
+      dmTraktHalf: "Пів дня (0.5)",
+      dmTraktFull: "Повний (1.0)",
+      dmGroupLbl: "Куди віднести цей день?",
+      dmGrpOff: "Офіційно (Word + Pay)",
+      dmGrpWord: "В Word → Окр. група",
+      dmGrpPriv: "Окр. група (приховати)",
+      dmNoteLbl: "Нотатка (необ.)",
+      phDmNote: "Лише для себе",
+      dmSave: "Зберегти день",
+      dmDelete: "Видалити",
+      pinTitleUnlock: "Введіть PIN-код",
+      pinTitleSet: "Задайте новий PIN (4 цифри)",
+      pinTitleRepeat: "Повторіть PIN-код",
+      pinSubUnlock: "Локальний доступ лише для вас",
+      pinSubSet: "Потрібен для відкриття додатка",
+      pinSubWrong: "Невірний PIN. Спробуйте ще раз.",
+      pinSubMismatch: "Не збігаються. Почніть спочатку.",
+      pinCancel: "Скас.",
+      flatTaxTag: "фікс.",
+      customTaxPre: "Власна / ",
+      customTaxFull: "Власна таблиця",
+      manualTaxPdf: "Ручний (з PDF)",
+      manualPayTag: "ручний Pay",
+      fixedDaysSuffix: "дн. фікс.",
+      vacInPayTitle: "Відпускні у виплаті цього місяця",
+      vacInPaySub: "Входять у Bruttolön та оподатковуються",
+      skFriNote: "дн. ×",
+      skPliktigNote: "входить у Bruttolön",
+      resSub: "Неоподатковувані чеки",
+      bruttoSub: "Оподатковувана база",
+      effTaxRate: "Ефективна ставка:",
+      utbetaltLbl: "Utbetalt (На руки офіційно)",
+      vacModeMap: { reserve: "В резерв", monthly: "В щомісячну виплату", included: "Входить у ставку" },
+      vacShareOf: "Частка",
+      vacInsideRate: "усередині ставки",
+      vacOfTimlon: "від 010 Timlön",
+      vacEarnedMonth: "Нараховано за місяць",
+      vacReserveMonth: "Залишок у резерві (цей місяць)",
+      grpHoursLbl: "Години окремої групи",
+      grpDiffPre: "Різниця Word",
+      grpHiddenMore: "прихов.",
+      grpDefaultInfo: "Дні, віднесені в «Окрему групу»",
+      grpGrossLbl: "Нараховано (ставка",
+      grpTaxLbl: "Податок окремої групи",
+      grpNetLbl: "Чистими в окремій групі",
+      grandOff: "Офіційно",
+      grandGrp: "Окрема група",
+      grandVacRes: "+резерв відпускних",
+      listOffShort: "Офіц.",
+      listGrpShort: "Окр.",
+      listTaxShort: "Податок:",
+      yrTimlon: "010 Timlön за рік",
+      yrFree: "Неопод.",
+      yrTaxable: "Опод.",
+      yrRes: "360 Reseersättning (витрати / проїзд)",
+      yrBrutto: "Bruttolön за рік",
+      yrTaxes: "Усього податків",
+      yrUtbetalt: "Офіційно на руки (Lönebesked)",
+      yrVacEarnedPre: "Відпускні",
+      yrVacEarnedPost: "нараховано",
+      yrVacRes: "У резерві:",
+      yrVacPaid: "Виплачено вручну:",
+      yrGrpNet: "Окрема група (чистими)",
+      yrGrandNet: "Загалом чистими за рік",
+      taxPreviewExample: "Приклад",
+      taxPreviewAt: "при",
+      dmHintWillSave: "Буде записано:",
+      dmHintClock: "по годиннику:",
+      dmHintFixed: "Режим «За день»: автоматично",
+      dmHintClockAuto: "По годиннику:",
+      dmHintOverride: "можна переписати вручну в полі Normala",
+      dmHintEmpty: "Вкажіть Tid in / Tid ut або одразу впишіть години в Normala (напр. 8).",
+      dmHolPrefix: "Червоний день:",
+      dmWeekend: "Вихідний (червоний день)",
+      toastMemErr: "Увага: недостатньо пам'яті браузера для збереження",
+      toastPinSaved: "PIN-код збережено",
+      toastPinOff: "PIN вимкнено",
+      toastPrivOn: "Суми приховано",
+      toastPrivOff: "Суми видно",
+      toastDaySaved: "День збережено",
+      toastDayDel: "Запис видалено",
+      toastExpNeedAmt: "Вкажіть суму витрати",
+      toastExpAdded: "Витрату додано",
+      toastDocxOk: "Файл Word (.docx) сформовано",
+      toastDocxErr: "Помилка формування Word: ",
+      toastMonthCleared: "Місяць очищено",
+      confirmClearMonth: "Очистити всі записи за",
+      toastCsvOk: "CSV збережено",
+      toastJsonOk: "Резервну копію JSON створено",
+      toastJsonImpOk: "Дані успішно імпортовано",
+      toastJsonImpErr: "Помилка імпорту: ",
+      toastJsonBad: "Невідомий формат JSON",
+      toastPickDate: "Оберіть дату",
+      toastLogoBig: "Оберіть менше зображення (до 400 КБ)",
+      toastLogoOk: "Логотип додано",
+      toastLogoDel: "Логотип прибрано",
+      toastSaved: "Налаштування збережено",
+      defaultHol: "Власне свято",
+      defaultHolShort: "Свято",
+      csvHeader: "Дата,Tid in,Tid ut,Обід (хв),Normala,Övertid,Mil/km,Проєкт,Трактаменте,Група,Оплата",
+      // Voice / Paste modal
+      vmTitle: "🎤 Голос / Вставити години",
+      vmSub: "Підтримує українську, англійську та формат 01.12-8",
+      vmLangLbl: "Мова диктування",
+      vmMicStart: "🎤 Говорити",
+      vmMicStop: "⏹ Стоп",
+      vmPaste: "📋 Вставити",
+      vmClear: "Очист.",
+      vmInputLbl: "Текст (1 або кілька рядків)",
+      phVmInput: "Напр.:\nсьогодні з 7 до 15:30 обід 30\nDec 24 7:00-15:30 lunch 30 trakt 1\n01.12-8 02.12-4 03.12-8.5",
+      vmParse: "Розпізнати",
+      vmSaveNone: "Зберегти вибрані (0)",
+      vmSaveCount: "Зберегти вибрані",
+      vmTipReady: "Натисніть «Говорити» або вставте текст із нотатки «Години». На iPhone у режимі окремого додатка або офлайн можна натиснути поле нижче → 🎤 на клавіатурі.",
+      vmTipNoApi: "У цьому браузері прямий мікрофон недоступний — натисніть на текстове поле нижче та скористайтеся мікрофоном 🎤 на клавіатурі iPhone.",
+      vmTipListening: "Слухаю... Говоріть зараз (напр.: «сьогодні з 7 до 15:30, обід 30, тракт 1»).",
+      vmTipDone: "Розпізнавання завершено. Перевірте дні нижче перед збереженням.",
+      vmTipErr: "Не вдалося запустити мікрофон ({err}). Використайте мікрофон 🎤 на клавіатурі iPhone.",
+      vmPasteOk: "Текст вставлено з буфера обміну.",
+      vmPasteDenied: "Немає автодоступу до буфера — затисніть поле нижче й натисніть «Вставити».",
+      vmOverwrite: "Замінить запис",
+      vmAutoDate: "Авто-дата",
+      vmNoParsed: "Поки нічого не розпізнано. Введіть або продиктуйте рядок і натисніть «Розпізнати».",
+      vmUnparsed: "Не розпізнано рядок:",
+      vmSavedToast: "Збережено днів:",
+      vmChips: [
+        { label: "+ Сьогодні", add: "сьогодні " },
+        { label: "+ 7–15:30", add: "з 7 до 15:30 " },
+        { label: "+ обід 30", add: "обід 30 " },
+        { label: "+ без обіду", add: "без обіду " },
+        { label: "+ тракт 1", add: "тракт 1 " },
+        { label: "+ 8 год", add: "8 год " }
+      ]
+    },
+    en: {
+      docTitle: "My Worklog — Tidrapport & Salary",
+      brandBadge: "MW",
+      brandTitle: "My Worklog",
+      privacyTitle: "Hide/show amounts",
+      prevMonth: "Previous month",
+      nextMonth: "Next month",
+      unitH: "h",
+      unitD: "d",
+      unitMin: "min",
+      vacationShort: "Vacation",
+      statHours: "Hours",
+      statDays: "Days",
+      statTrakt: "Trakt.",
+      statRed: "Red",
+      wkDays: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
+      legOfficial: "Official",
+      legGroup: "Separate group",
+      legDayRate: "Day rate",
+      legTrakt: "Traktamente",
+      legRed: "Red day",
+      btnAddToday: "+ Add / edit day",
+      btnVoiceOpen: "🎤 Voice / Paste",
+      calListTitle: "Logged days this month",
+      filterAll: "All",
+      filterOfficial: "Official",
+      filterGroup: "Separate group",
+      emptyCal: "No entries yet. Tap any date in the calendar or «+ Add day».",
+      fixedDay: "Fixed day",
+      manual: "Manual",
+      traktShort: "Trakt.",
+      grpWordTag: "Word → Sep. group",
+      grpPrivTag: "Hidden / Sep. group",
+      redDayTag: "Red day",
+      dayRateTag: "Day rate",
+      repTitle: "Word Report Export (Tidrapport)",
+      repHint: "Generates a 1–31 table with your hours, lunch, overtime, project, traktamente and diesel — right on iPhone, offline.",
+      btnDocx: "⬇ Download Word (.docx)",
+      btnPrint: "🖨 Print / PDF",
+      btnClearMonth: "Clear this month",
+      expTitle: "Traktamente & diesel (Reseersättning)",
+      traktDaysLbl: "Traktamente days (auto from calendar:",
+      phAuto: "Auto",
+      traktRateLbl: "Trakt. rate (total, kr)",
+      traktOverrideHint: "Leave empty to use the «Traktamente» flag from each calendar day.",
+      expAmtLbl: "Amount (kr)",
+      expNoteLbl: "Note",
+      phExpNote: "e.g. fuel, receipts",
+      btnAddExp: "+ Add",
+      noExpenses: "No expenses added yet.",
+      defaultExpense: "expenses",
+      previewTitle: "Preview (same as Word)",
+      noRateTitle: "Set your hourly/day rate",
+      noRateHint: "To automatically calculate Lönebesked, Skattetabell tax and vacation pay, enter your rate in Settings.",
+      btnGoSettings: "Go to Settings",
+      salOffTitle: "Lönebesked (official)",
+      payOverrideLbl: "Pay hours in Lönebesked (opt.)",
+      taxOverrideLbl: "Exact tax from PDF (kr)",
+      payOverrideHint: "If Word shows more hours than paid on Lönebesked, enter paid hours here — the difference automatically goes to Separate Group below.",
+      vacTitle: "Vacation pay",
+      vacPayoutLbl: "Vacation pay actually paid this month (kr, opt.)",
+      grpTitle: "Separate group (personal)",
+      grandNetTitle: "Total this month (net)",
+      all12Title: "All 12 months breakdown",
+      barNet: "Net pay",
+      barGrp: "Separate group",
+      barTax: "Tax",
+      yrHeroPre: "Worked in",
+      yrHeroPost: "",
+      yrOffLbl: "Official (Pay)",
+      yrGrpLbl: "Separate group",
+      yrDaysLbl: "Work days",
+      yrRedLbl: "On red days",
+      yrGoalLbl: "Yearly goal",
+      yrFinTitle: "Yearly financial summary",
+      yrFinBadge: "Official + Separate group",
+      backupTitle: "Backup & export",
+      btnJsonExport: "Backup JSON",
+      btnJsonImport: "Import JSON (restore backup)",
+      backupHint: "All data is stored locally in this browser (Safari) on your iPhone. Create a JSON backup once a month.",
+      setLangTitle: "Interface Language / Мова",
+      setLangHint: "The Word report (Tidrapport) is always generated in Swedish.",
+      setWordTitle: "Word report info (Tidrapport)",
+      setNameLbl: "Full name (Namn)",
+      phName: "Enter your name",
+      setCompanyLbl: "Company",
+      phCompany: "Company name",
+      setApprovedLbl: "Approved by (Godkänd av)",
+      phOptional: "(optional)",
+      setLunchLbl: "Default lunch (min)",
+      setRoundLbl: "Hour rounding",
+      optExact: "Exact",
+      optRound25: "To 0.25 h",
+      optRound50: "To 0.5 h",
+      setLogoLbl: "Company logo for Word (optional, stored locally on phone)",
+      btnPickLogo: "Upload logo",
+      btnRemoveLogo: "Remove logo",
+      setProjLbl: "Quick sites / projects",
+      phProj: "Project or site name",
+      setRatesTitle: "Rates & 13% vacation pay",
+      setHourlyLbl: "Hourly rate (kr/h)",
+      phRate: "Enter rate",
+      setDayRateLbl: "Day rate («Fixed day», kr)",
+      phDayRate: "Auto 8 × hourly",
+      setDefDayHLbl: "Hours in «Day rate» mode",
+      setVacPctLbl: "Vacation pay (%)",
+      setVacModeLbl: "How to calculate vacation pay (13%)?",
+      optVacReserve: "+13% on top → accumulate in reserve (separate)",
+      optVacMonthly: "+13% on top → add to monthly Lönebesked",
+      optVacIncluded: "13% already included in hourly rate (extract 13/113)",
+      setGrpRateLbl: "Separate group rate (kr/h)",
+      phSameRate: "Same as main",
+      setGrpTaxLbl: "Separate group tax (%)",
+      setTraktTitle: "Allowance (Traktamente)",
+      setTraktFreeLbl: "301 Tax-free (kr/day)",
+      setTraktTaxLbl: "320 Taxable (kr/day)",
+      setTraktSumPre: "Total per full day:",
+      setTraktSumPost: "(part 320 is added to Bruttolön and taxed).",
+      setTaxTitle: "Tax (Skattetabell 2027 / 2026)",
+      setTaxModeLbl: "Tax calculation method",
+      optTaxTabell: "Skattetabell 29–42 (offline 2027 / 2026)",
+      optTaxFlat: "Fixed percentage (%)",
+      optTaxCustom: "Custom table rows (from Skatteverket PDF)",
+      setTaxTableLbl: "Table number",
+      setTaxYearLbl: "Table year",
+      optTaxYearAuto: "Auto by month's year",
+      setTaxColLbl: "Skattetabell column",
+      optTaxCol1: "Kolumn 1 — salary (under 67 in 2027 / under 66 in 2026)",
+      optTaxCol5: "Kolumn 5 — a-kassa & other without jobbskatteavdrag",
+      optTaxCol6: "Kolumn 6 — pension / benefits (under 67 in 2027)",
+      setFlatTaxLbl: "Fixed tax (%)",
+      setCustomTaxLbl: "Format: <code>min, max, tax</code> (per line, SEK)",
+      phCustomTax: "from,to,tax (e.g. 25001,25400,4300)",
+      setTaxHint: "All general tables 29–42 (col. 1, 5 & 6) work offline based on Skatteverket 2027 (SKVFS 2026:19) and 2026 parameters. For columns 2–4 or exact PDF numbers, enter manual tax in Lönebesked or paste custom rows.",
+      setHolTitle: "Custom red days",
+      setHolDateLbl: "Date",
+      setHolNameLbl: "Name",
+      phHolName: "Holiday / day off",
+      noCustomHol: "No custom red days (Swedish Röda dagar are included automatically).",
+      setPrivTitle: "Goal & privacy",
+      setGoalLbl: "Yearly hours goal (opt.)",
+      phGoal: "e.g. 1800",
+      setBlurLbl: "Blur/hide money amounts when opening the app",
+      pinCodeLbl: "PIN code (4 digits)",
+      pinOn: "Enabled",
+      pinOff: "Disabled",
+      btnSetPin: "Set",
+      btnClearPin: "Off",
+      btnSaveSettings: "Save settings",
+      setPrivHint: "Do not enter personnummer, bank card numbers or home address — nothing is stored in code; settings live locally in your browser.",
+      navCal: "Calendar",
+      navReport: "Word",
+      navSalary: "Salary",
+      navYear: "Year",
+      navSettings: "Settings",
+      dmPayTypeLbl: "Day pay mode",
+      dmHourly: "Hourly",
+      dmDayFixed: "Day rate (fixed 8 h)",
+      dmLunchLbl: "Lunch (min)",
+      dmNormLbl: "Normala (h)",
+      phNormAuto: "Auto / 8",
+      dmOtLbl: "Övertid (h)",
+      dmProjLbl: "Site / Project (Projekt)",
+      dmTraktLbl: "Traktamente for this day",
+      dmTrakt0: "None (0)",
+      dmTraktHalf: "Half (0.5)",
+      dmTraktFull: "Full (1.0)",
+      dmGroupLbl: "Where to assign this day?",
+      dmGrpOff: "Official (Word + Pay)",
+      dmGrpWord: "Word → Sep. group",
+      dmGrpPriv: "Sep. group (hidden)",
+      dmNoteLbl: "Note (opt.)",
+      phDmNote: "Personal note",
+      dmSave: "Save day",
+      dmDelete: "Delete",
+      pinTitleUnlock: "Enter PIN code",
+      pinTitleSet: "Set new PIN (4 digits)",
+      pinTitleRepeat: "Repeat PIN code",
+      pinSubUnlock: "Local protection on your device",
+      pinSubSet: "Required to open the app",
+      pinSubWrong: "Wrong PIN. Try again.",
+      pinSubMismatch: "PINs don't match. Start over.",
+      pinCancel: "Cancel",
+      flatTaxTag: "fixed",
+      customTaxPre: "Custom / ",
+      customTaxFull: "Custom table",
+      manualTaxPdf: "Manual (PDF)",
+      manualPayTag: "manual Pay",
+      fixedDaysSuffix: "d fixed",
+      vacInPayTitle: "Vacation pay paid this month",
+      vacInPaySub: "Included in Bruttolön and taxed",
+      skFriNote: "d ×",
+      skPliktigNote: "included in Bruttolön",
+      resSub: "Tax-free receipts",
+      bruttoSub: "Taxable base",
+      effTaxRate: "Effective rate:",
+      utbetaltLbl: "Utbetalt (Official net pay)",
+      vacModeMap: { reserve: "Reserve", monthly: "Monthly payout", included: "Included in rate" },
+      vacShareOf: "Share",
+      vacInsideRate: "inside rate",
+      vacOfTimlon: "of 010 Timlön",
+      vacEarnedMonth: "Earned this month",
+      vacReserveMonth: "In reserve (this month)",
+      grpHoursLbl: "Separate group hours",
+      grpDiffPre: "Word diff",
+      grpHiddenMore: "hidden",
+      grpDefaultInfo: "Days assigned to «Separate group»",
+      grpGrossLbl: "Earned (rate",
+      grpTaxLbl: "Separate group tax",
+      grpNetLbl: "Separate group net",
+      grandOff: "Official",
+      grandGrp: "Separate group",
+      grandVacRes: "+vacation reserve",
+      listOffShort: "Off.",
+      listGrpShort: "Sep.",
+      listTaxShort: "Tax:",
+      yrTimlon: "010 Timlön (year)",
+      yrFree: "Tax-free",
+      yrTaxable: "Taxable",
+      yrRes: "360 Reseersättning (expenses / fuel)",
+      yrBrutto: "Bruttolön (year)",
+      yrTaxes: "Total tax",
+      yrUtbetalt: "Official net pay (Lönebesked)",
+      yrVacEarnedPre: "Vacation pay",
+      yrVacEarnedPost: "earned",
+      yrVacRes: "In reserve:",
+      yrVacPaid: "Paid manually:",
+      yrGrpNet: "Separate group (net)",
+      yrGrandNet: "Total net for the year",
+      taxPreviewExample: "Example",
+      taxPreviewAt: "at",
+      dmHintWillSave: "Will save:",
+      dmHintClock: "by clock:",
+      dmHintFixed: "«Day rate» mode: auto",
+      dmHintClockAuto: "By clock:",
+      dmHintOverride: "you can override in Normala",
+      dmHintEmpty: "Enter Tid in / Tid ut or type hours directly in Normala (e.g. 8).",
+      dmHolPrefix: "Red day:",
+      dmWeekend: "Weekend (red day)",
+      toastMemErr: "Warning: not enough browser storage to save",
+      toastPinSaved: "PIN code saved",
+      toastPinOff: "PIN disabled",
+      toastPrivOn: "Amounts hidden",
+      toastPrivOff: "Amounts visible",
+      toastDaySaved: "Day saved",
+      toastDayDel: "Entry deleted",
+      toastExpNeedAmt: "Enter expense amount",
+      toastExpAdded: "Expense added",
+      toastDocxOk: "Word (.docx) file created",
+      toastDocxErr: "Word export error: ",
+      toastMonthCleared: "Month cleared",
+      confirmClearMonth: "Clear all entries for",
+      toastCsvOk: "CSV saved",
+      toastJsonOk: "JSON backup created",
+      toastJsonImpOk: "Data imported successfully",
+      toastJsonImpErr: "Import error: ",
+      toastJsonBad: "Invalid JSON format",
+      toastPickDate: "Pick a date",
+      toastLogoBig: "Choose a smaller image (under 400 KB)",
+      toastLogoOk: "Logo added",
+      toastLogoDel: "Logo removed",
+      toastSaved: "Settings saved",
+      defaultHol: "Custom holiday",
+      defaultHolShort: "Holiday",
+      csvHeader: "Date,Tid in,Tid ut,Lunch (min),Normala,Övertid,Mil/km,Project,Traktamente,Group,PayType",
+      // Voice / Paste modal
+      vmTitle: "🎤 Voice / Paste hours",
+      vmSub: "Supports Ukrainian, English & shorthand 01.12-8",
+      vmLangLbl: "Dictation language",
+      vmMicStart: "🎤 Speak",
+      vmMicStop: "⏹ Stop",
+      vmPaste: "📋 Paste",
+      vmClear: "Clear",
+      vmInputLbl: "Text (1 or multiple lines)",
+      phVmInput: "e.g.:\ntoday 7:00-15:30 lunch 30 trakt 1\nDec 24 8h overtime 1 Luleå\n01.12-8 02.12-4 03.12-8.5",
+      vmParse: "Parse",
+      vmSaveNone: "Save selected (0)",
+      vmSaveCount: "Save selected",
+      vmTipReady: "Tap «Speak» or paste from your Notes. On iPhone in standalone app mode or offline, tap the text box below → 🎤 on the keyboard.",
+      vmTipNoApi: "Direct browser mic isn't available here — tap the text box below and use the 🎤 mic key on your iPhone keyboard.",
+      vmTipListening: "Listening... Speak now (e.g. «today from 7 to 15:30, lunch 30, trakt 1»).",
+      vmTipDone: "Dictation finished. Review the parsed days below before saving.",
+      vmTipErr: "Could not start mic ({err}). Use the 🎤 mic key on your iPhone keyboard.",
+      vmPasteOk: "Text pasted from clipboard.",
+      vmPasteDenied: "Clipboard access blocked — press and hold the text box and tap «Paste».",
+      vmOverwrite: "Will overwrite",
+      vmAutoDate: "Auto-date",
+      vmNoParsed: "Nothing parsed yet. Type or dictate a line and tap «Parse».",
+      vmUnparsed: "Could not parse:",
+      vmSavedToast: "Days saved:",
+      vmChips: [
+        { label: "+ today", add: "today " },
+        { label: "+ 7:00-15:30", add: "7:00-15:30 " },
+        { label: "+ lunch 30", add: "lunch 30 " },
+        { label: "+ no lunch", add: "no lunch " },
+        { label: "+ trakt 1", add: "trakt 1 " },
+        { label: "+ 8h", add: "8h " }
+      ]
+    }
+  };
+  const MONTHS_EN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const MONTHS_SHORT_EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const DAYS_EN = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const HOL_EN = {
+    "Новий рік": "New Year",
+    "Богоявлення": "Epiphany",
+    "1 травня": "May Day",
+    "День Швеції": "National Day",
+    "Святвечір": "Christmas Eve",
+    "Різдво 1": "Christmas Day",
+    "Різдво 2": "Boxing Day",
+    "Переддень НР": "New Year's Eve",
+    "Страсн. пт": "Good Friday",
+    "Великдень": "Easter",
+    "Великд. пн": "Easter Mon",
+    "Вознесіння": "Ascension",
+    "Трійця": "Pentecost",
+    "Мідсоммар": "Midsummer Eve",
+    "Мідсомм. сб": "Midsummer Day",
+    "Усіх святих": "All Saints' Day"
+  };
+
+  function getLang() {
+    return (state && state.settings && state.settings.lang === "en") ? "en" : "uk";
+  }
+  function isEn() { return getLang() === "en"; }
+  function t(key) {
+    const lang = getLang();
+    return (I18N[lang] && I18N[lang][key] !== undefined) ? I18N[lang][key] : (I18N.uk[key] ?? key);
+  }
+  function getMonthName(m) { return (isEn() ? MONTHS_EN : MONTHS_UA)[m - 1]; }
+  function getMonthShort(m) { return (isEn() ? MONTHS_SHORT_EN : MONTHS_SHORT)[m - 1]; }
+  function getDayShort(dow) { return (isEn() ? DAYS_EN : DAYS_UA)[dow]; }
+  function locHoliday(name) { return isEn() ? (HOL_EN[name] || name) : name; }
+
+  function applyI18n() {
+    const lang = getLang();
+    document.documentElement.lang = lang;
+    document.title = t("docTitle");
+    const badge = document.getElementById("brandBadge");
+    if (badge) badge.textContent = t("brandBadge");
+    const pBadge = document.getElementById("pinBadge");
+    if (pBadge) pBadge.textContent = t("brandBadge");
+    const bTitle = document.getElementById("brandTitle");
+    if (bTitle) bTitle.textContent = t("brandTitle");
+    const lpUk = document.getElementById("lpUk");
+    const lpEn = document.getElementById("lpEn");
+    if (lpUk) lpUk.classList.toggle("on", lang === "uk");
+    if (lpEn) lpEn.classList.toggle("on", lang === "en");
+    const btnPrev = document.getElementById("prevMonth");
+    const btnNext = document.getElementById("nextMonth");
+    if (btnPrev) btnPrev.setAttribute("aria-label", t("prevMonth"));
+    if (btnNext) btnNext.setAttribute("aria-label", t("nextMonth"));
+    const btnPriv = document.getElementById("btnPrivacy");
+    if (btnPriv) btnPriv.title = t("privacyTitle");
+    const pinCancel = document.getElementById("pinCancelBtn");
+    if (pinCancel) pinCancel.textContent = t("pinCancel");
+    const setLangEl = document.getElementById("setLang");
+    if (setLangEl) setLangEl.value = lang;
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.dataset.i18n;
+      const v = t(k);
+      if (typeof v === "string") {
+        if (k === "setCustomTaxLbl") el.innerHTML = v;
+        else el.textContent = v;
+      }
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+      const v = t(el.dataset.i18nPh);
+      if (typeof v === "string") el.placeholder = v;
+    });
+    const wk = document.getElementById("calWk");
+    if (wk) {
+      const names = t("wkDays");
+      wk.innerHTML = names.map((w, idx) => `<div${idx >= 5 ? ' class="wknd"' : ''}>${w}</div>`).join("");
+    }
+    const vmMic = document.getElementById("vmMicBtn");
+    if (vmMic) vmMic.textContent = vmListening ? t("vmMicStop") : t("vmMicStart");
+    renderVmChips();
+  }
 
   // Swedish Skatteverket general monthly tax tables 29–42 (kolumn 1, 5, 6)
   // 2027: SKVFS 2026:19 (PBB 59 600, IBB 86 600, skiktgräns 660 300, public service 1 229, age 67)
@@ -826,6 +1605,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     const now = new Date();
     return {
       settings: {
+        lang: "uk",
         name: "",
         company: "",
         approvedBy: "",
@@ -876,6 +1656,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
       const parsed = JSON.parse(raw);
       const def = defaultState();
       const mergedSettings = { ...def.settings, ...(parsed.settings || {}) };
+      mergedSettings.lang = mergedSettings.lang === "en" ? "en" : "uk";
       normalizeTaxSettings(mergedSettings);
       return {
         ...def,
@@ -892,7 +1673,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(state));
     } catch (e) {
-      toast("Увага: недостатньо пам'яті браузера для збереження");
+      toast(t("toastMemErr"));
     }
   }
 
@@ -1005,9 +1786,9 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
   function getDayHoliday(y, m, d) {
     const iso = y + "-" + pad2(m) + "-" + pad2(d);
     const custom = (state.settings.customHolidays || []).find(h => h.date === iso);
-    if (custom) return custom.name || "Власне свято";
+    if (custom) return custom.name || t("defaultHol");
     const se = getHolidaysMap(y)[iso];
-    return se || "";
+    return se ? locHoliday(se) : "";
   }
   function isRedDay(y, m, d) {
     const dow = new Date(y, m - 1, d).getDay();
@@ -1147,12 +1928,12 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
   function getActiveTaxLabel(monthYear) {
     const s = state.settings;
     const mode = (s.taxMode === "tabell32" || !s.taxMode) ? "tabell" : s.taxMode;
-    if (mode === "flat") return (Number(s.flatTaxPct) || 0) + "% фікс.";
+    if (mode === "flat") return (Number(s.flatTaxPct) || 0) + "% " + t("flatTaxTag");
     const tNum = Math.min(42, Math.max(29, Number(s.taxTable) || 32));
     const cNum = [1, 5, 6].includes(Number(s.taxCol)) ? Number(s.taxCol) : 1;
     const yr = resolveTaxYear(monthYear);
     const base = "Tabell " + tNum + (cNum !== 1 ? " k" + cNum : "") + " · " + yr;
-    return mode === "custom" ? "Власна / " + base : base;
+    return mode === "custom" ? t("customTaxPre") + base : base;
   }
 
   function parseCustomTaxRows() {
@@ -1170,7 +1951,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
 
   function calcTax(gross, mObj, monthYear) {
     if (mObj && mObj.taxOverride !== null && mObj.taxOverride !== undefined && mObj.taxOverride !== "") {
-      return { tax: Math.round(Number(mObj.taxOverride)), label: "Ручний (з PDF)", isManual: true };
+      return { tax: Math.round(Number(mObj.taxOverride)), label: t("manualTaxPdf"), isManual: true };
     }
     const mode = (state.settings.taxMode === "tabell32" || !state.settings.taxMode) ? "tabell" : state.settings.taxMode;
     const tNum = Math.min(42, Math.max(29, Number(state.settings.taxTable) || 32));
@@ -1179,16 +1960,16 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     const shortLbl = "Tabell " + tNum + (cNum !== 1 ? " k" + cNum : "") + " · " + tYear;
 
     if (gross <= 0) {
-      return { tax: 0, label: mode === "flat" ? (Number(state.settings.flatTaxPct) || 0) + "% фікс." : shortLbl, isManual: false };
+      return { tax: 0, label: mode === "flat" ? (Number(state.settings.flatTaxPct) || 0) + "% " + t("flatTaxTag") : shortLbl, isManual: false };
     }
     if (mode === "flat") {
       const pct = Number(state.settings.flatTaxPct) || 0;
-      return { tax: Math.round(gross * pct / 100), label: pct + "% фікс.", isManual: false };
+      return { tax: Math.round(gross * pct / 100), label: pct + "% " + t("flatTaxTag"), isManual: false };
     }
     if (mode === "custom") {
       const rows = parseCustomTaxRows();
       const hit = rows.find(r => gross >= r.min && gross <= r.max);
-      if (hit) return { tax: Math.round(hit.tax), label: "Власна таблиця", isManual: false };
+      if (hit) return { tax: Math.round(hit.tax), label: t("customTaxFull"), isManual: false };
     }
     return { tax: calcSkattetabell(gross, tNum, cNum, tYear), label: shortLbl, isManual: false };
   }
@@ -1323,7 +2104,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     }
     if (o.expenses.length > 0 && expenseSum > 0) {
       const nums = o.expenses.map(e => fmtSp(e.amount)).join("+");
-      const label = o.expenses.find(e => e.note && e.note.trim())?.note.trim() || "витрати";
+      const label = o.expenses.find(e => e.note && e.note.trim())?.note.trim() || t("defaultExpense");
       noteParts.push(o.expenses.length > 1 ? `${nums}=${fmtSp(expenseSum)} sek ${label}` : `${nums} sek ${label}`);
     }
     const wordNoteLine = noteParts.join(", ");
@@ -1358,12 +2139,13 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
 
   // Rendering
   function renderAll() {
+    applyI18n();
     document.body.classList.toggle("privacy-on", privacyOn);
     const mt = computeMonth(state.year, state.month);
-    document.getElementById("monthTitle").textContent = MONTHS_UA[state.month - 1] + " " + state.year;
-    document.getElementById("monthSub").textContent = `${fmtNum(mt.totalAllHours)} год · ${mt.daysWorked} дн. · Word: ${fmtNum(mt.wordHours)} год`;
+    document.getElementById("monthTitle").textContent = getMonthName(state.month) + " " + state.year;
+    document.getElementById("monthSub").textContent = `${fmtNum(mt.totalAllHours)} ${t("unitH")} · ${mt.daysWorked} ${t("unitD")} · Word: ${fmtNum(mt.wordHours)} ${t("unitH")}`;
     const bSub = document.getElementById("brandSub");
-    if (bSub) bSub.textContent = `Tidrapport · ${getActiveTaxLabel(state.year)} · Відпускні ${fmtNum(state.settings.vacPct)}%`;
+    if (bSub) bSub.textContent = `Tidrapport · ${getActiveTaxLabel(state.year)} · ${t("vacationShort")} ${fmtNum(state.settings.vacPct)}%`;
 
     renderCalendar(mt);
     renderReportTab(mt);
@@ -1424,28 +2206,28 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
       if (calFilter === "group" && !isGrp) continue;
       items.push({ d, rec, dh, isGrp });
     }
-    document.getElementById("calListCount").textContent = items.length + " дн.";
+    document.getElementById("calListCount").textContent = items.length + " " + t("unitD");
     if (items.length === 0) {
-      list.innerHTML = `<div class="hint" style="text-align:center;padding:16px 0;">Поки немає записів. Натисніть будь-яке число в календарі або «+ Додати день».</div>`;
+      list.innerHTML = `<div class="hint" style="text-align:center;padding:16px 0;">${t("emptyCal")}</div>`;
       return;
     }
     list.innerHTML = items.map(({ d, rec, dh, isGrp }) => {
-      const dow = DAYS_UA[new Date(state.year, state.month - 1, d).getDay()];
-      const timeStr = (rec.in && rec.out) ? `${rec.in}–${rec.out}` : (rec.payType === "day" ? "Фікс. день" : "Вручну");
+      const dow = getDayShort(new Date(state.year, state.month - 1, d).getDay());
+      const timeStr = (rec.in && rec.out) ? `${rec.in}–${rec.out}` : (rec.payType === "day" ? t("fixedDay") : t("manual"));
       const badges = [];
       if (rec.project) badges.push(esc(rec.project));
-      if (Number(rec.trakt) > 0) badges.push("Тракт. " + fmtNum(rec.trakt));
-      if (rec.group === "word_group") badges.push("Word → Окр. група");
-      if (rec.group === "private_hidden") badges.push("Прихов. / Окр. група");
-      if (isRedDay(state.year, state.month, d)) badges.push("Черв. день");
+      if (Number(rec.trakt) > 0) badges.push(t("traktShort") + " " + fmtNum(rec.trakt));
+      if (rec.group === "word_group") badges.push(t("grpWordTag"));
+      if (rec.group === "private_hidden") badges.push(t("grpPrivTag"));
+      if (isRedDay(state.year, state.month, d)) badges.push(t("redDayTag"));
       return `<div class="day-item ${isGrp ? "grp" : ""}" data-day="${d}">
         <div class="left">
-          <strong>${d} ${MONTHS_SHORT[state.month - 1]}, ${dow}</strong>
+          <strong>${d} ${getMonthShort(state.month)}, ${dow}</strong>
           <span>${timeStr}${badges.length ? " · " + badges.join(" · ") : ""}</span>
         </div>
         <div class="right">
-          <b>${fmtNum(dh.total)} год</b>
-          <span style="font-size:11px;color:var(--muted);">${dh.ot > 0 ? ("+ " + fmtNum(dh.ot) + " OT") : (rec.payType === "day" ? "За день" : "")}</span>
+          <b>${fmtNum(dh.total)} ${t("unitH")}</b>
+          <span style="font-size:11px;color:var(--muted);">${dh.ot > 0 ? ("+ " + fmtNum(dh.ot) + " OT") : (rec.payType === "day" ? t("dayRateTag") : "")}</span>
         </div>
       </div>`;
     }).join("");
@@ -1462,14 +2244,14 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     document.getElementById("inpTraktOverride").value = (o.traktOverride !== null && o.traktOverride !== undefined) ? o.traktOverride : "";
     document.getElementById("inpTraktRateView").value = `${traktRate} (${s.traktFree} + ${s.traktTax})`;
     document.getElementById("repAllowTotalBadge").textContent = fmtKr(mt.traktTotal + mt.expenseSum);
-    document.getElementById("repPayNoteBadge").textContent = mt.payLabel !== null ? `Pay ${fmtNum(mt.payLabel)} год` : `${fmtNum(mt.wordHours)} год`;
+    document.getElementById("repPayNoteBadge").textContent = mt.payLabel !== null ? `Pay ${fmtNum(mt.payLabel)} ${t("unitH")}` : `${fmtNum(mt.wordHours)} ${t("unitH")}`;
 
     const expList = document.getElementById("expList");
     if (o.expenses.length === 0) {
-      expList.innerHTML = `<div class="hint">Витрат ще не додано.</div>`;
+      expList.innerHTML = `<div class="hint">${t("noExpenses")}</div>`;
     } else {
       expList.innerHTML = o.expenses.map((it, idx) => `<div class="exp-item">
-        <span><b>${fmtSp(it.amount)} kr</b> · ${esc(it.note || "витрати")}</span>
+        <span><b>${fmtSp(it.amount)} kr</b> · ${esc(it.note || t("defaultExpense"))}</span>
         <button type="button" data-idx="${idx}">✕</button>
       </div>`).join("");
       expList.querySelectorAll("button").forEach(b => {
@@ -1547,61 +2329,61 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     const hasRate = (Number(s.hourlyRate) > 0) || (Number(s.dayRate) > 0);
     document.getElementById("noRateWarn").style.display = hasRate ? "none" : "block";
     document.getElementById("salTaxBadge").textContent = mt.taxLabel;
-    document.getElementById("inpTaxOverride").placeholder = "Авто (" + getActiveTaxLabel(state.year) + ")";
+    document.getElementById("inpTaxOverride").placeholder = t("phAuto") + " (" + getActiveTaxLabel(state.year) + ")";
     document.getElementById("inpPayOverride").value = (o.payOverride !== null && o.payOverride !== undefined) ? o.payOverride : "";
     document.getElementById("inpTaxOverride").value = (o.taxOverride !== null && o.taxOverride !== undefined) ? o.taxOverride : "";
     document.getElementById("inpVacPayout").value = o.vacPayout ? o.vacPayout : "";
 
     const effTaxPct = mt.brutto > 0 ? (mt.skatt / mt.brutto * 100).toFixed(1) : "0.0";
     const payDesc = mt.hasPayOverride
-      ? `${fmtNum(mt.officialPayHours)} год × ${fmtNum(s.hourlyRate)} kr (ручний Pay)`
-      : `${fmtNum(mt.offHourlyHours)} год × ${fmtNum(s.hourlyRate)} kr` + (mt.offDayCount > 0 ? ` + ${mt.offDayCount} дн. фікс.` : "");
+      ? `${fmtNum(mt.officialPayHours)} ${t("unitH")} × ${fmtNum(s.hourlyRate)} kr (${t("manualPayTag")})`
+      : `${fmtNum(mt.offHourlyHours)} ${t("unitH")} × ${fmtNum(s.hourlyRate)} kr` + (mt.offDayCount > 0 ? ` + ${mt.offDayCount} ${t("fixedDaysSuffix")}` : "");
 
     let vacRowInPay = "";
     if (mt.vacAddedToBrutto > 0) {
-      vacRowInPay = `<div class="kv"><div class="label">Відпускні у виплаті цього місяця<small>Входять у Bruttolön та оподатковуються</small></div><div class="val money">${fmtKr(mt.vacAddedToBrutto)}</div></div>`;
+      vacRowInPay = `<div class="kv"><div class="label">${t("vacInPayTitle")}<small>${t("vacInPaySub")}</small></div><div class="val money">${fmtKr(mt.vacAddedToBrutto)}</div></div>`;
     }
 
     document.getElementById("lonebeskedBody").innerHTML = `
       <div class="kv"><div class="label">010 Timlön<small>${payDesc}</small></div><div class="val money">${fmtKr(mt.timlon)}</div></div>
-      <div class="kv"><div class="label">301 Traktamente sk-fri<small>${fmtNum(mt.traktDays)} дн. × ${s.traktFree} kr</small></div><div class="val money">${fmtKr(mt.traktFreeSum)}</div></div>
-      <div class="kv"><div class="label">320 Traktamente sk-pliktig<small>${fmtNum(mt.traktDays)} дн. × ${s.traktTax} kr (входить у Bruttolön)</small></div><div class="val money">${fmtKr(mt.traktTaxSum)}</div></div>
-      <div class="kv"><div class="label">360 Reseersättning (витрати / проїзд)<small>Неоподатковувані чеки</small></div><div class="val money">${fmtKr(mt.expenseSum)}</div></div>
+      <div class="kv"><div class="label">301 Traktamente sk-fri<small>${fmtNum(mt.traktDays)} ${t("skFriNote")} ${s.traktFree} kr</small></div><div class="val money">${fmtKr(mt.traktFreeSum)}</div></div>
+      <div class="kv"><div class="label">320 Traktamente sk-pliktig<small>${fmtNum(mt.traktDays)} ${t("skFriNote")} ${s.traktTax} kr (${t("skPliktigNote")})</small></div><div class="val money">${fmtKr(mt.traktTaxSum)}</div></div>
+      <div class="kv"><div class="label">${t("yrRes")}<small>${t("resSub")}</small></div><div class="val money">${fmtKr(mt.expenseSum)}</div></div>
       ${vacRowInPay}
-      <div class="kv"><div class="label"><b>Bruttolön</b><small>Оподатковувана база</small></div><div class="val money">${fmtKr(mt.brutto)}</div></div>
-      <div class="kv tax"><div class="label">Skatt (${esc(mt.taxLabel)})<small>Ефективна ставка: ${effTaxPct}%</small></div><div class="val money">−${fmtKr(mt.skatt)}</div></div>
+      <div class="kv"><div class="label"><b>Bruttolön</b><small>${t("bruttoSub")}</small></div><div class="val money">${fmtKr(mt.brutto)}</div></div>
+      <div class="kv tax"><div class="label">Skatt (${esc(mt.taxLabel)})<small>${t("effTaxRate")} ${effTaxPct}%</small></div><div class="val money">−${fmtKr(mt.skatt)}</div></div>
       <div class="kv"><div class="label">Skattefria ersättningar<small>301 + 360</small></div><div class="val money">+${fmtKr(mt.skattefria)}</div></div>
-      <div class="kv total"><div class="label">Utbetalt (На руки офіційно)</div><div class="val money">${fmtKr(mt.utbetalt)}</div></div>
+      <div class="kv total"><div class="label">${t("utbetaltLbl")}</div><div class="val money">${fmtKr(mt.utbetalt)}</div></div>
     `;
 
     // Vacation 13% block
     document.getElementById("vacPctHdr").textContent = fmtNum(s.vacPct);
-    const modeMap = { reserve: "В резерв", monthly: "В щомісячну виплату", included: "Входить у ставку" };
-    document.getElementById("vacModeBadge").textContent = modeMap[s.vacMode] || "В резерв";
+    const modeMap = t("vacModeMap");
+    document.getElementById("vacModeBadge").textContent = modeMap[s.vacMode] || modeMap.reserve;
     const vacDesc = s.vacMode === "included"
-      ? `Частка ${fmtNum(s.vacPct)}% усередині ставки (× ${fmtNum(s.vacPct)}/${fmtNum(100 + Number(s.vacPct))})`
-      : `${fmtNum(s.vacPct)}% від 010 Timlön`;
+      ? `${t("vacShareOf")} ${fmtNum(s.vacPct)}% ${t("vacInsideRate")} (× ${fmtNum(s.vacPct)}/${fmtNum(100 + Number(s.vacPct))})`
+      : `${fmtNum(s.vacPct)}% ${t("vacOfTimlon")}`;
     document.getElementById("vacBody").innerHTML = `
-      <div class="kv"><div class="label">Нараховано за місяць<small>${vacDesc}</small></div><div class="val money">${fmtKr(mt.vacEarned)}</div></div>
-      <div class="kv"><div class="label">Залишок у резерві (цей місяць)</div><div class="val money">${fmtKr(mt.vacReserve)}</div></div>
+      <div class="kv"><div class="label">${t("vacEarnedMonth")}<small>${vacDesc}</small></div><div class="val money">${fmtKr(mt.vacEarned)}</div></div>
+      <div class="kv"><div class="label">${t("vacReserveMonth")}</div><div class="val money">${fmtKr(mt.vacReserve)}</div></div>
     `;
 
     // Separate private group block
-    document.getElementById("grpHoursBadge").textContent = fmtNum(mt.groupHours) + " год";
+    document.getElementById("grpHoursBadge").textContent = fmtNum(mt.groupHours) + " " + t("unitH");
     const effGrpRate = Number(s.grpRate) > 0 ? Number(s.grpRate) : (Number(s.hourlyRate) || 0);
     const grpInfo = mt.hasPayOverride
-      ? `Різниця Word (${fmtNum(mt.wordHours)}) − Pay (${fmtNum(mt.officialPayHours)}) = ${fmtNum(mt.groupDiffHours)} год` + (mt.hiddenGrpHours > 0 ? ` + ${fmtNum(mt.hiddenGrpHours)} прихов.` : "")
-      : `Дні, віднесені в «Окрему групу»`;
+      ? `${t("grpDiffPre")} (${fmtNum(mt.wordHours)}) − Pay (${fmtNum(mt.officialPayHours)}) = ${fmtNum(mt.groupDiffHours)} ${t("unitH")}` + (mt.hiddenGrpHours > 0 ? ` + ${fmtNum(mt.hiddenGrpHours)} ${t("grpHiddenMore")}` : "")
+      : t("grpDefaultInfo");
     document.getElementById("groupBody").innerHTML = `
-      <div class="kv"><div class="label">Години окремої групи<small>${grpInfo}</small></div><div class="val">${fmtNum(mt.groupHours)} год</div></div>
-      <div class="kv"><div class="label">Нараховано (ставка ${fmtNum(effGrpRate)} kr/год)</div><div class="val money">${fmtKr(mt.groupGross)}</div></div>
-      ${Number(s.grpTaxPct) > 0 ? `<div class="kv tax"><div class="label">Податок окремої групи (${fmtNum(s.grpTaxPct)}%)</div><div class="val money">−${fmtKr(mt.groupTax)}</div></div>` : ""}
-      <div class="kv total"><div class="label">Чистими в окремій групі</div><div class="val money" style="color:var(--accent);">${fmtKr(mt.groupNet)}</div></div>
+      <div class="kv"><div class="label">${t("grpHoursLbl")}<small>${grpInfo}</small></div><div class="val">${fmtNum(mt.groupHours)} ${t("unitH")}</div></div>
+      <div class="kv"><div class="label">${t("grpGrossLbl")} ${fmtNum(effGrpRate)} kr/${t("unitH")})</div><div class="val money">${fmtKr(mt.groupGross)}</div></div>
+      ${Number(s.grpTaxPct) > 0 ? `<div class="kv tax"><div class="label">${t("grpTaxLbl")} (${fmtNum(s.grpTaxPct)}%)</div><div class="val money">−${fmtKr(mt.groupTax)}</div></div>` : ""}
+      <div class="kv total"><div class="label">${t("grpNetLbl")}</div><div class="val money" style="color:var(--accent);">${fmtKr(mt.groupNet)}</div></div>
     `;
 
-    document.getElementById("salAllHoursBadge").textContent = fmtNum(mt.totalAllHours) + " год";
+    document.getElementById("salAllHoursBadge").textContent = fmtNum(mt.totalAllHours) + " " + t("unitH");
     document.getElementById("salGrandNet").textContent = fmtKr(mt.grandNet);
-    document.getElementById("salGrandBreakdown").innerHTML = `Офіційно <span class="money">${fmtKr(mt.utbetalt)}</span> + Окрема група <span class="money">${fmtKr(mt.groupNet)}</span>` + (mt.vacReserve > 0 ? ` · +резерв відпускних <span class="money">${fmtKr(mt.vacReserve)}</span>` : "");
+    document.getElementById("salGrandBreakdown").innerHTML = `${t("grandOff")} <span class="money">${fmtKr(mt.utbetalt)}</span> + ${t("grandGrp")} <span class="money">${fmtKr(mt.groupNet)}</span>` + (mt.vacReserve > 0 ? ` · ${t("grandVacRes")} <span class="money">${fmtKr(mt.vacReserve)}</span>` : "");
 
     // 12 months breakdown
     document.getElementById("yearTagSal").textContent = state.year;
@@ -1623,7 +2405,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
           <div class="bar-seg grp" style="height:${(hNet + hGrp + hTax) ? hGrp / (hNet + hGrp + hTax) * 100 : 0}%"></div>
           <div class="bar-seg tax" style="height:${(hNet + hGrp + hTax) ? hTax / (hNet + hGrp + hTax) * 100 : 0}%"></div>
         </div>
-        <div class="bar-lbl" style="${mm.m === state.month ? "color:var(--primary-dark);" : ""}">${MONTHS_SHORT[mm.m - 1]}</div>
+        <div class="bar-lbl" style="${mm.m === state.month ? "color:var(--primary-dark);" : ""}">${getMonthShort(mm.m)}</div>
       </div>`;
     }).join("");
     document.querySelectorAll("#salBars .bar-col").forEach(el => {
@@ -1632,12 +2414,12 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
 
     document.getElementById("allMonthsList").innerHTML = allM.map(mm => `<div class="day-item" data-m="${mm.m}" style="${mm.m === state.month ? "border-color:var(--primary);background:#F0FDFA;" : ""}">
       <div class="left">
-        <strong>${MONTHS_UA[mm.m - 1]}</strong>
-        <span>${fmtNum(mm.totalAllHours)} год · Офіц. ${fmtNum(mm.officialPayHours)} · Окр. ${fmtNum(mm.groupHours)}</span>
+        <strong>${getMonthName(mm.m)}</strong>
+        <span>${fmtNum(mm.totalAllHours)} ${t("unitH")} · ${t("listOffShort")} ${fmtNum(mm.officialPayHours)} · ${t("listGrpShort")} ${fmtNum(mm.groupHours)}</span>
       </div>
       <div class="right">
         <b class="money">${fmtKr(mm.grandNet)}</b>
-        <span class="money" style="font-size:11px;color:var(--muted);">Податок: ${fmtKr(mm.skatt)}</span>
+        <span class="money" style="font-size:11px;color:var(--muted);">${t("listTaxShort")} ${fmtKr(mm.skatt)}</span>
       </div>
     </div>`).join("");
     document.querySelectorAll("#allMonthsList .day-item").forEach(el => {
@@ -1674,9 +2456,9 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
       grandNet += mm.grandNet;
     }
 
-    document.getElementById("yrTotalHours").textContent = fmtNum(totalH) + " год";
-    document.getElementById("yrOffHours").textContent = fmtNum(offH) + " год";
-    document.getElementById("yrGrpHours").textContent = fmtNum(grpH) + " год";
+    document.getElementById("yrTotalHours").textContent = fmtNum(totalH) + " " + t("unitH");
+    document.getElementById("yrOffHours").textContent = fmtNum(offH) + " " + t("unitH");
+    document.getElementById("yrGrpHours").textContent = fmtNum(grpH) + " " + t("unitH");
     document.getElementById("yrDays").textContent = days;
     document.getElementById("yrRedDays").textContent = redDays;
 
@@ -1685,28 +2467,29 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     if (goal > 0) {
       gw.style.display = "block";
       const pct = Math.min(100, Math.round(totalH / goal * 100));
-      document.getElementById("yrGoalTxt").textContent = `${fmtNum(totalH)} / ${goal} год (${pct}%)`;
+      document.getElementById("yrGoalTxt").textContent = `${fmtNum(totalH)} / ${goal} ${t("unitH")} (${pct}%)`;
       document.getElementById("yrGoalFill").style.width = pct + "%";
     } else {
       gw.style.display = "none";
     }
 
     document.getElementById("yrFinBody").innerHTML = `
-      <div class="kv"><div class="label">010 Timlön за рік</div><div class="val money">${fmtKr(timlon)}</div></div>
-      <div class="kv"><div class="label">Traktamente (301 + 320)<small>Неопод. <span class="money">${fmtKr(traktFree)}</span> · Опод. <span class="money">${fmtKr(traktTax)}</span></small></div><div class="val money">${fmtKr(traktFree + traktTax)}</div></div>
-      <div class="kv"><div class="label">360 Reseersättning (витрати / проїзд)</div><div class="val money">${fmtKr(expensesTotal)}</div></div>
-      <div class="kv"><div class="label">Bruttolön за рік</div><div class="val money">${fmtKr(brutto)}</div></div>
-      <div class="kv tax"><div class="label">Усього податків (${esc(getActiveTaxLabel(y))})</div><div class="val money">−${fmtKr(skatt)}</div></div>
-      <div class="kv"><div class="label">Офіційно на руки (Lönebesked)</div><div class="val money">${fmtKr(utbetalt)}</div></div>
-      <div class="kv"><div class="label">Відпускні (${fmtNum(state.settings.vacPct)}%) нараховано<small>У резерві: <span class="money">${fmtKr(vacReserve)}</span> · Виплачено вручну: <span class="money">${fmtKr(vacPaid)}</span></small></div><div class="val money">${fmtKr(vacEarned)}</div></div>
-      <div class="kv"><div class="label">Окрема група (чистими)</div><div class="val money" style="color:var(--accent);">${fmtKr(grpNet)}</div></div>
-      <div class="kv total"><div class="label">Загалом чистими за рік</div><div class="val money">${fmtKr(grandNet)}</div></div>
+      <div class="kv"><div class="label">${t("yrTimlon")}</div><div class="val money">${fmtKr(timlon)}</div></div>
+      <div class="kv"><div class="label">Traktamente (301 + 320)<small>${t("yrFree")} <span class="money">${fmtKr(traktFree)}</span> · ${t("yrTaxable")} <span class="money">${fmtKr(traktTax)}</span></small></div><div class="val money">${fmtKr(traktFree + traktTax)}</div></div>
+      <div class="kv"><div class="label">${t("yrRes")}</div><div class="val money">${fmtKr(expensesTotal)}</div></div>
+      <div class="kv"><div class="label">${t("yrBrutto")}</div><div class="val money">${fmtKr(brutto)}</div></div>
+      <div class="kv tax"><div class="label">${t("yrTaxes")} (${esc(getActiveTaxLabel(y))})</div><div class="val money">−${fmtKr(skatt)}</div></div>
+      <div class="kv"><div class="label">${t("yrUtbetalt")}</div><div class="val money">${fmtKr(utbetalt)}</div></div>
+      <div class="kv"><div class="label">${t("yrVacEarnedPre")} (${fmtNum(state.settings.vacPct)}%) ${t("yrVacEarnedPost")}<small>${t("yrVacRes")} <span class="money">${fmtKr(vacReserve)}</span> · ${t("yrVacPaid")} <span class="money">${fmtKr(vacPaid)}</span></small></div><div class="val money">${fmtKr(vacEarned)}</div></div>
+      <div class="kv"><div class="label">${t("yrGrpNet")}</div><div class="val money" style="color:var(--accent);">${fmtKr(grpNet)}</div></div>
+      <div class="kv total"><div class="label">${t("yrGrandNet")}</div><div class="val money">${fmtKr(grandNet)}</div></div>
     `;
   }
 
   // Settings Tab Binding
   function loadSettingsUI() {
     const s = state.settings;
+    document.getElementById("setLang").value = getLang();
     document.getElementById("setName").value = s.name || "";
     document.getElementById("setCompany").value = s.company || "";
     document.getElementById("setApprovedBy").value = s.approvedBy || "";
@@ -1735,7 +2518,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     renderCustomHolidays();
     renderLogoPreview();
     const hasPin = !!s.pinHash;
-    document.getElementById("pinStatusLbl").textContent = hasPin ? "Увімкнено" : "Вимкнено";
+    document.getElementById("pinStatusLbl").textContent = hasPin ? t("pinOn") : t("pinOff");
     document.getElementById("btnClearPin").style.display = hasPin ? "inline-flex" : "none";
   }
 
@@ -1749,7 +2532,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     const t25 = calcSkattetabell(25000, tNum, col, yr);
     const t30 = calcSkattetabell(30000, tNum, col, yr);
     const t40 = calcSkattetabell(40000, tNum, col, yr);
-    el.innerHTML = `Приклад <b>Tabell ${tNum} (kol. ${col}, ${yr})</b>: при 25 000 kr → <b>${fmtNum(t25)} kr</b> · 30 000 kr → <b>${fmtNum(t30)} kr</b> · 40 000 kr → <b>${fmtNum(t40)} kr</b>`;
+    el.innerHTML = `${t("taxPreviewExample")} <b>Tabell ${tNum} (kol. ${col}, ${yr})</b>: ${t("taxPreviewAt")} 25 000 kr → <b>${fmtNum(t25)} kr</b> · 30 000 kr → <b>${fmtNum(t30)} kr</b> · 40 000 kr → <b>${fmtNum(t40)} kr</b>`;
   }
 
   function toggleTaxModeFields() {
@@ -1788,7 +2571,7 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     const box = document.getElementById("customHolList");
     const list = state.settings.customHolidays || [];
     if (list.length === 0) {
-      box.innerHTML = `<div class="hint">Немає власних червоних днів (шведські свята Röda dagar вже увімкнені автоматично).</div>`;
+      box.innerHTML = `<div class="hint">${t("noCustomHol")}</div>`;
       return;
     }
     box.innerHTML = list.map((h, i) => `<div class="exp-item"><span><b>${esc(h.date)}</b> · ${esc(h.name)}</span><button type="button" data-i="${i}">✕</button></div>`).join("");
@@ -1814,13 +2597,13 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     const manual = document.getElementById("dmNorm").value;
     const auto = calcHoursFromClock(inT, outT, lunch);
     if (manual !== "") {
-      document.getElementById("dmCalcHint").textContent = `Буде записано: ${manual} год` + (auto !== null ? ` (по годиннику: ${fmtNum(auto)} год)` : "");
+      document.getElementById("dmCalcHint").textContent = `${t("dmHintWillSave")} ${manual} ${t("unitH")}` + (auto !== null ? ` (${t("dmHintClock")} ${fmtNum(auto)} ${t("unitH")})` : "");
     } else if (dmPayType === "day") {
-      document.getElementById("dmCalcHint").textContent = `Режим «За день»: автоматично ${state.settings.defaultDayHours || 8} год`;
+      document.getElementById("dmCalcHint").textContent = `${t("dmHintFixed")} ${state.settings.defaultDayHours || 8} ${t("unitH")}`;
     } else if (auto !== null) {
-      document.getElementById("dmCalcHint").textContent = `По годиннику: ${fmtNum(auto)} год (можна переписати вручну в полі Normala)`;
+      document.getElementById("dmCalcHint").textContent = `${t("dmHintClockAuto")} ${fmtNum(auto)} ${t("unitH")} (${t("dmHintOverride")})`;
     } else {
-      document.getElementById("dmCalcHint").textContent = "Вкажіть Tid in / Tid ut або одразу впишіть години в Normala (напр. 8).";
+      document.getElementById("dmCalcHint").textContent = t("dmHintEmpty");
     }
   }
 
@@ -1828,12 +2611,12 @@ body.privacy-on .money{filter:blur(7px);user-select:none;}
     editingDay = d;
     const o = getMObj(state.year, state.month);
     const rec = o.days[String(d)] || null;
-    document.getElementById("dmTitle").textContent = `${d} ${MONTHS_UA[state.month - 1]} ${state.year}`;
+    document.getElementById("dmTitle").textContent = `${d} ${getMonthName(state.month)} ${state.year}`;
     const hol = getDayHoliday(state.year, state.month, d);
     const hEl = document.getElementById("dmHoliday");
     if (hol || isRedDay(state.year, state.month, d)) {
       hEl.style.display = "block";
-      hEl.textContent = hol ? `Червоний день: ${hol}` : "Вихідний (червоний день)";
+      hEl.textContent = hol ? `${t("dmHolPrefix")} ${hol}` : t("dmWeekend");
     } else {
       hEl.style.display = "none";
     }
@@ -2110,8 +2893,8 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
   }
   function openPin(mode) {
     pinMode = mode; pinBuf = ""; pinFirst = "";
-    document.getElementById("pinTitle").textContent = mode === "unlock" ? "Введіть PIN-код" : "Задайте новий PIN (4 цифри)";
-    document.getElementById("pinSub").textContent = mode === "unlock" ? "Локальний доступ лише для вас" : "Потрібен для відкриття додатка";
+    document.getElementById("pinTitle").textContent = mode === "unlock" ? t("pinTitleUnlock") : t("pinTitleSet");
+    document.getElementById("pinSub").textContent = mode === "unlock" ? t("pinSubUnlock") : t("pinSubSet");
     updatePinDots();
     document.getElementById("pinScreen").classList.add("open");
   }
@@ -2132,12 +2915,12 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
       if (h === state.settings.pinHash) {
         document.getElementById("pinScreen").classList.remove("open");
       } else {
-        document.getElementById("pinSub").textContent = "Невірний PIN. Спробуйте ще раз.";
+        document.getElementById("pinSub").textContent = t("pinSubWrong");
         pinBuf = ""; updatePinDots();
       }
     } else if (pinMode === "set1") {
       pinFirst = pinBuf; pinBuf = ""; pinMode = "set2";
-      document.getElementById("pinTitle").textContent = "Повторіть PIN-код";
+      document.getElementById("pinTitle").textContent = t("pinTitleRepeat");
       updatePinDots();
     } else if (pinMode === "set2") {
       if (pinBuf === pinFirst) {
@@ -2145,11 +2928,11 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
         saveState();
         document.getElementById("pinScreen").classList.remove("open");
         loadSettingsUI();
-        toast("PIN-код збережено");
+        toast(t("toastPinSaved"));
       } else {
-        document.getElementById("pinSub").textContent = "Не збігаються. Почніть спочатку.";
+        document.getElementById("pinSub").textContent = t("pinSubMismatch");
         pinBuf = ""; pinFirst = ""; pinMode = "set1";
-        document.getElementById("pinTitle").textContent = "Задайте новий PIN (4 цифри)";
+        document.getElementById("pinTitle").textContent = t("pinTitleSet");
         updatePinDots();
       }
     }
@@ -2173,7 +2956,7 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
   document.getElementById("btnPrivacy").onclick = () => {
     privacyOn = !privacyOn;
     document.body.classList.toggle("privacy-on", privacyOn);
-    toast(privacyOn ? "Суми приховано" : "Суми видно");
+    toast(privacyOn ? t("toastPrivOn") : t("toastPrivOff"));
   };
   document.getElementById("prevMonth").onclick = () => {
     state.month--; if (state.month < 1) { state.month = 12; state.year--; }
@@ -2229,12 +3012,12 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
       group: dmGroup,
       note: document.getElementById("dmNote").value.trim()
     };
-    saveState(); closeDayModal(); renderAll(); toast("День збережено");
+    saveState(); closeDayModal(); renderAll(); toast(t("toastDaySaved"));
   };
   document.getElementById("dmDelete").onclick = () => {
     if (!editingDay) return;
     delete getMObj(state.year, state.month).days[String(editingDay)];
-    saveState(); closeDayModal(); renderAll(); toast("Запис видалено");
+    saveState(); closeDayModal(); renderAll(); toast(t("toastDayDel"));
   };
 
   // Report tab actions
@@ -2245,11 +3028,11 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
   });
   document.getElementById("btnAddExp").onclick = () => {
     const amt = Number(document.getElementById("inpExpAmt").value);
-    if (!amt || amt <= 0) { toast("Вкажіть суму витрати"); return; }
-    const note = document.getElementById("inpExpNote").value.trim() || "витрати";
+    if (!amt || amt <= 0) { toast(t("toastExpNeedAmt")); return; }
+    const note = document.getElementById("inpExpNote").value.trim() || t("defaultExpense");
     getMObj(state.year, state.month).expenses.push({ id: Date.now(), amount: amt, note });
     document.getElementById("inpExpAmt").value = "";
-    saveState(); renderAll(); toast("Витрату додано");
+    saveState(); renderAll(); toast(t("toastExpAdded"));
   };
   document.getElementById("btnDocx").onclick = () => {
     try {
@@ -2257,17 +3040,17 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
       const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
       const fname = `Tidrapport_${pad2(state.month)}.${state.year}.docx`;
       downloadBlob(blob, fname);
-      toast("Файл Word (.docx) сформовано");
+      toast(t("toastDocxOk"));
     } catch (err) {
-      toast("Помилка формування Word: " + err.message);
+      toast(t("toastDocxErr") + err.message);
     }
   };
   document.getElementById("btnPrint").onclick = () => window.print();
 
   document.getElementById("btnClearMonth").onclick = () => {
-    if (!confirm(`Очистити всі записи за ${MONTHS_UA[state.month - 1]} ${state.year}?`)) return;
+    if (!confirm(`${t("confirmClearMonth")} ${getMonthName(state.month)} ${state.year}?`)) return;
     delete state.months[mKey(state.year, state.month)];
-    saveState(); renderAll(); toast("Місяць очищено");
+    saveState(); renderAll(); toast(t("toastMonthCleared"));
   };
 
   // Salary overrides
@@ -2289,7 +3072,7 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
 
   // Export CSV / JSON
   document.getElementById("btnCsv").onclick = () => {
-    const lines = ["Дата,Tid in,Tid ut,Обід (хв),Normala,Övertid,Mil/km,Проєкт,Трактаменте,Група,Оплата"];
+    const lines = [t("csvHeader")];
     for (let m = 1; m <= 12; m++) {
       const o = getMObj(state.year, m);
       for (let d = 1; d <= daysInMonth(state.year, m); d++) {
@@ -2302,11 +3085,11 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
       }
     }
     downloadBlob(new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" }), `MiyOblik_${state.year}.csv`);
-    toast("CSV збережено");
+    toast(t("toastCsvOk"));
   };
   document.getElementById("btnJsonExport").onclick = () => {
     downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }), `MiyOblik_backup_${state.year}-${pad2(state.month)}.json`);
-    toast("Резервну копію JSON створено");
+    toast(t("toastJsonOk"));
   };
   document.getElementById("btnJsonImport").onclick = () => document.getElementById("fileJsonImport").click();
   document.getElementById("fileJsonImport").onchange = (e) => {
@@ -2321,11 +3104,11 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
           normalizeTaxSettings(impSettings);
           state = { ...def, ...data, settings: impSettings };
         } else {
-          throw new Error("Невідомий формат JSON");
+          throw new Error(t("toastJsonBad"));
         }
-        saveState(); renderAll(); toast("Дані успішно імпортовано");
+        saveState(); renderAll(); toast(t("toastJsonImpOk"));
       } catch (err) {
-        toast("Помилка імпорту: " + err.message);
+        toast(t("toastJsonImpErr") + err.message);
       }
       e.target.value = "";
     };
@@ -2348,8 +3131,8 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
   };
   document.getElementById("btnAddHol").onclick = () => {
     const d = document.getElementById("inpHolDate").value;
-    const n = document.getElementById("inpHolName").value.trim() || "Свято";
-    if (!d) { toast("Оберіть дату"); return; }
+    const n = document.getElementById("inpHolName").value.trim() || t("defaultHolShort");
+    if (!d) { toast(t("toastPickDate")); return; }
     state.settings.customHolidays.push({ date: d, name: n });
     document.getElementById("inpHolDate").value = "";
     document.getElementById("inpHolName").value = "";
@@ -2358,16 +3141,17 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
   document.getElementById("btnPickLogo").onclick = () => document.getElementById("fileLogo").click();
   document.getElementById("fileLogo").onchange = (e) => {
     const f = e.target.files[0]; if (!f) return;
-    if (f.size > 400000) { toast("Оберіть менше зображення (до 400 КБ)"); return; }
+    if (f.size > 400000) { toast(t("toastLogoBig")); return; }
     const fr = new FileReader();
-    fr.onload = () => { state.settings.logoDataUrl = fr.result; saveState(); renderLogoPreview(); toast("Логотип додано"); };
+    fr.onload = () => { state.settings.logoDataUrl = fr.result; saveState(); renderLogoPreview(); toast(t("toastLogoOk")); };
     fr.readAsDataURL(f);
   };
   document.getElementById("btnRemoveLogo").onclick = () => {
-    state.settings.logoDataUrl = ""; state.settings.logoMime = ""; saveState(); renderLogoPreview(); toast("Логотип прибрано");
+    state.settings.logoDataUrl = ""; state.settings.logoMime = ""; saveState(); renderLogoPreview(); toast(t("toastLogoDel"));
   };
   document.getElementById("btnSaveSettings").onclick = () => {
     const s = state.settings;
+    s.lang = document.getElementById("setLang").value === "en" ? "en" : "uk";
     s.name = document.getElementById("setName").value.trim();
     s.company = document.getElementById("setCompany").value.trim();
     s.approvedBy = document.getElementById("setApprovedBy").value.trim();
@@ -2391,12 +3175,599 @@ ${hasLogo ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/off
     s.customTaxText = document.getElementById("setCustomTaxText").value;
     s.yearGoal = Number(document.getElementById("setYearGoal").value) || 0;
     s.startBlurred = document.getElementById("setStartBlurred").checked;
-    saveState(); renderAll(); toast("Налаштування збережено");
+    saveState(); renderAll(); toast(t("toastSaved"));
   };
 
   document.getElementById("btnSetPin").onclick = () => openPin("set1");
-  document.getElementById("btnClearPin").onclick = () => { state.settings.pinHash = ""; saveState(); loadSettingsUI(); toast("PIN вимкнено"); };
+  document.getElementById("btnClearPin").onclick = () => { state.settings.pinHash = ""; saveState(); loadSettingsUI(); toast(t("toastPinOff")); };
   document.querySelectorAll("#pinPad button").forEach(b => { b.onclick = () => handlePinKey(b.dataset.k); });
+
+
+  // Language toggle (instant save)
+  function switchLang(newLang) {
+    state.settings.lang = newLang === "en" ? "en" : "uk";
+    if (!vmListening) vmLang = state.settings.lang;
+    setSeg("vmLangSeg", vmLang);
+    saveState();
+    renderAll();
+    if (activeTab === "settings") loadSettingsUI();
+    if (document.getElementById("voiceModalBg").classList.contains("open")) {
+      updateVmStatusDefault();
+      renderVmPreview();
+    }
+  }
+  document.getElementById("btnLangToggle").onclick = () => switchLang(isEn() ? "uk" : "en");
+  document.getElementById("setLang").onchange = (e) => switchLang(e.target.value);
+
+  // Voice / Paste quick entry engine (UA + EN + shorthand DD.MM-H)
+  let vmLang = getLang();
+  let vmListening = false;
+  let vmRecog = null;
+  let vmParsed = []; // [{date,y,m,d,autoDate,rec,checked,exists,raw}]
+  let vmErrors = [];
+  let vmBaseText = "";
+
+  const MONTH_TOKENS = {
+    "січ":1,"січня":1,"січень":1,"jan":1,"january":1,"januari":1,
+    "лют":2,"лютого":2,"лютий":2,"feb":2,"february":2,"februari":2,
+    "бер":3,"березня":3,"березень":3,"mar":3,"march":3,"mars":3,
+    "кві":4,"квіт":4,"квітня":4,"квітень":4,"apr":4,"april":4,
+    "тра":5,"трав":5,"травня":5,"травень":5,"may":5,"maj":5,
+    "чер":6,"черв":6,"червня":6,"червень":6,"jun":6,"june":6,"juni":6,
+    "лип":7,"липня":7,"липень":7,"jul":7,"july":7,"juli":7,
+    "сер":8,"серп":8,"серпня":8,"серпень":8,"aug":8,"august":8,"augusti":8,
+    "вер":9,"верес":9,"вересня":9,"вересень":9,"sep":9,"sept":9,"september":9,
+    "жов":10,"жовт":10,"жовтня":10,"жовтень":10,"oct":10,"october":10,"okt":10,"oktober":10,
+    "лис":11,"лист":11,"листопада":11,"листопад":11,"nov":11,"november":11,
+    "гру":12,"груд":12,"грудня":12,"грудень":12,"dec":12,"december":12
+  };
+  const WORD_NUMS = {
+    "нуль":0,"zero":0,
+    "один":1,"одна":1,"одну":1,"one":1,
+    "два":2,"дві":2,"two":2,
+    "три":3,"three":3,
+    "чотири":4,"four":4,
+    "п'ять":5,"пять":5,"five":5,
+    "шість":6,"six":6,
+    "сім":7,"seven":7,
+    "вісім":8,"eight":8,
+    "дев'ять":9,"девять":9,"nine":9,
+    "десять":10,"ten":10,
+    "одинадцять":11,"eleven":11,
+    "дванадцять":12,"twelve":12,
+    "півтори":1.5,"півтора":1.5
+  };
+
+  function getSpeechCtor() {
+    return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  }
+
+  function renderVmChips() {
+    const box = document.getElementById("vmQuickChips");
+    if (!box) return;
+    const chips = t("vmChips") || [];
+    box.innerHTML = chips.map((c, i) => `<button type="button" class="vp-chip" data-i="${i}">${esc(c.label)}</button>`).join("");
+    box.querySelectorAll(".vp-chip").forEach(b => {
+      b.onclick = () => {
+        const ta = document.getElementById("vmInput");
+        const add = chips[Number(b.dataset.i)].add;
+        const val = ta.value;
+        ta.value = val && !val.endsWith(" ") && !val.endsWith("\n") ? (val + " " + add) : (val + add);
+        ta.focus();
+        runVmParse();
+      };
+    });
+  }
+
+  function setVmStatus(msg, cls = "") {
+    const el = document.getElementById("vmStatus");
+    if (!el) return;
+    el.className = "voice-status" + (cls ? " " + cls : "");
+    el.textContent = msg;
+  }
+
+  function updateVmStatusDefault() {
+    setVmStatus(getSpeechCtor() ? t("vmTipReady") : t("vmTipNoApi"), getSpeechCtor() ? "" : "warn");
+  }
+
+  function stopVmListening(silent = false) {
+    if (vmRecog) {
+      try { vmRecog.stop(); } catch (e) {}
+    }
+    vmListening = false;
+    const btn = document.getElementById("vmMicBtn");
+    if (btn) { btn.classList.remove("listening"); btn.textContent = t("vmMicStart"); }
+    if (!silent) {
+      runVmParse();
+      setVmStatus(t("vmTipDone"), "ok");
+    }
+  }
+
+  function startVmListening() {
+    const Ctor = getSpeechCtor();
+    if (!Ctor) {
+      setVmStatus(t("vmTipNoApi"), "warn");
+      document.getElementById("vmInput").focus();
+      return;
+    }
+    if (vmListening) { stopVmListening(false); return; }
+    try {
+      vmRecog = new Ctor();
+      vmRecog.lang = vmLang === "en" ? "en-US" : "uk-UA";
+      vmRecog.continuous = true;
+      vmRecog.interimResults = true;
+      vmBaseText = document.getElementById("vmInput").value.trim();
+      vmRecog.onstart = () => {
+        vmListening = true;
+        const btn = document.getElementById("vmMicBtn");
+        btn.classList.add("listening");
+        btn.textContent = t("vmMicStop");
+        setVmStatus(t("vmTipListening"), "live");
+      };
+      vmRecog.onresult = (ev) => {
+        let finalStr = "", interimStr = "";
+        for (let i = 0; i < ev.results.length; i++) {
+          const tx = ev.results[i][0].transcript;
+          if (ev.results[i].isFinal) finalStr += tx + " ";
+          else interimStr += tx;
+        }
+        const combined = (finalStr + interimStr).trim();
+        document.getElementById("vmInput").value = vmBaseText ? (vmBaseText + "\n" + combined) : combined;
+        runVmParse();
+      };
+      vmRecog.onerror = (ev) => {
+        const err = ev && ev.error ? ev.error : "error";
+        vmListening = false;
+        const btn = document.getElementById("vmMicBtn");
+        btn.classList.remove("listening");
+        btn.textContent = t("vmMicStart");
+        setVmStatus(t("vmTipErr").replace("{err}", err), "warn");
+      };
+      vmRecog.onend = () => {
+        if (vmListening) stopVmListening(false);
+      };
+      vmRecog.start();
+    } catch (err) {
+      vmListening = false;
+      setVmStatus(t("vmTipErr").replace("{err}", err.message || "error"), "warn");
+    }
+  }
+
+  function validDate(y, m, d) {
+    if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+    return d <= daysInMonth(y, m);
+  }
+
+  function toHHMM(h, m, ampm) {
+    let hh = Number(h), mm = Number(m || 0);
+    if (isNaN(hh) || isNaN(mm) || mm < 0 || mm > 59) return null;
+    if (ampm) {
+      const ap = ampm.toLowerCase();
+      if (ap === "pm" && hh < 12) hh += 12;
+      if (ap === "am" && hh === 12) hh = 0;
+    }
+    if (hh < 0 || hh > 23) return null;
+    return pad2(hh) + ":" + pad2(mm);
+  }
+
+  function normalizeSpokenNumbers(s) {
+    return s.replace(/(?<![\p{L}\d])(нуль|zero|один|одна|одну|one|два|дві|two|три|three|чотири|four|п['’]?ять|five|шість|six|сім|seven|вісім|eight|дев['’]?ять|nine|десять|ten|одинадцять|eleven|дванадцять|twelve|півтори|півтора)(?![\p{L}\d])/giu,
+      (m) => {
+        const k = m.toLowerCase().replace("’", "'");
+        return (k in WORD_NUMS) ? String(WORD_NUMS[k]) : m;
+      }
+    );
+  }
+
+  function parseSingleVoiceEntry(rawLine, inheritedProj) {
+    let line = rawLine.trim();
+    if (!line) return null;
+    let work = normalizeSpokenNumbers(line);
+    const low = work.toLowerCase();
+
+    // 1. Check strict shorthand: DD.MM-H or DD.MM: H (not a clock time like 07:30)
+    const sh = work.match(/^(\d{1,2})[./](\d{1,2})(?:[./](\d{4}))?\s*[-–=:]\s*(\d{1,2}(?:[.,]\d{1,2})?)(?!\s*:\d)\s*(.*)$/);
+    if (sh) {
+      const d = Number(sh[1]), m = Number(sh[2]), y = sh[3] ? Number(sh[3]) : state.year;
+      const hrs = Number(sh[4].replace(",", "."));
+      if (validDate(y, m, d) && hrs > 0 && hrs <= 24) {
+        const rest = sh[5] || "";
+        const restLow = rest.toLowerCase();
+        let trakt = 0;
+        if (/(пів\s*тракт|half\s*trakt|тракт\w*\s*0[.,]5|trakt\w*\s*0[.,]5)/i.test(restLow)) trakt = 0.5;
+        else if (/(тракт|trakt|allowance|per diem)/i.test(restLow) && !/(без\s*тракт|no\s*trakt|тракт\w*\s*0\b|trakt\w*\s*0\b)/i.test(restLow)) trakt = 1;
+        let grp = "official";
+        if (/(прихов|hidden|private)/i.test(restLow)) grp = "private_hidden";
+        else if (/(окрем|separate|word.*group|group)/i.test(restLow)) grp = "word_group";
+        let proj = inheritedProj || "";
+        for (const p of (state.settings.projects || [])) {
+          if (p && restLow.includes(p.toLowerCase())) { proj = p; break; }
+        }
+        return {
+          y, m, d, autoDate: false, raw: line,
+          rec: {
+            payType: "hourly", in: "", out: "", lunch: "", norm: applyRound(hrs),
+            ot: "", km: "", project: proj, trakt, group: grp, note: ""
+          }
+        };
+      }
+    }
+
+    // 2. Date extraction
+    const now = new Date();
+    let y = state.year, m = state.month, d = null, autoDate = false;
+    let usedDateStr = "";
+
+    const isoM = work.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/);
+    if (isoM && validDate(Number(isoM[1]), Number(isoM[2]), Number(isoM[3]))) {
+      y = Number(isoM[1]); m = Number(isoM[2]); d = Number(isoM[3]); usedDateStr = isoM[0];
+    }
+
+    if (d === null) {
+      const dmY = work.match(/\b(\d{1,2})[./-](\d{1,2})[./-](\d{4})\b/);
+      if (dmY && validDate(Number(dmY[3]), Number(dmY[2]), Number(dmY[1]))) {
+        d = Number(dmY[1]); m = Number(dmY[2]); y = Number(dmY[3]); usedDateStr = dmY[0];
+      }
+    }
+
+    if (d === null) {
+      const relMap = [
+        { re: /(позавчора|day before yesterday|i förrgår)/iu, off: -2 },
+        { re: /(вчора|учора|yesterday|igår)/iu, off: -1 },
+        { re: /(завтра|tomorrow|imorgon)/iu, off: 1 },
+        { re: /(сьогодні|сьогод|today|idag)/iu, off: 0 }
+      ];
+      for (const rm of relMap) {
+        const hit = work.match(rm.re);
+        if (hit) {
+          const dt = addDays(now, rm.off);
+          y = dt.getFullYear(); m = dt.getMonth() + 1; d = dt.getDate(); usedDateStr = hit[0];
+          break;
+        }
+      }
+    }
+
+    if (d === null) {
+      const monKeys = Object.keys(MONTH_TOKENS).sort((a, b) => b.length - a.length).join("|");
+      const reDM = new RegExp(`(?<!\\d)(\\d{1,2})(?:st|nd|rd|th|-?(?:го|е|й|ше))?\\s+(${monKeys})(?:[.,]?\\s+(\\d{4}))?(?![\\p{L}])`, "iu");
+      const reMD = new RegExp(`(?<![\\p{L}])(${monKeys})[.,]?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:[,\\s]+(\\d{4}))?(?!\\d)`, "iu");
+      const m1 = work.match(reDM);
+      const m2 = !m1 ? work.match(reMD) : null;
+      if (m1) {
+        const dd = Number(m1[1]), mm = MONTH_TOKENS[m1[2].toLowerCase()], yy = m1[3] ? Number(m1[3]) : state.year;
+        if (mm && validDate(yy, mm, dd)) { y = yy; m = mm; d = dd; usedDateStr = m1[0]; }
+      } else if (m2) {
+        const mm = MONTH_TOKENS[m2[1].toLowerCase()], dd = Number(m2[2]), yy = m2[3] ? Number(m2[3]) : state.year;
+        if (mm && validDate(yy, mm, dd)) { y = yy; m = mm; d = dd; usedDateStr = m2[0]; }
+      }
+    }
+
+    if (d === null) {
+      // Short DD.MM or DD/MM not preceded by time prepositions or attached to hours
+      const dm = work.match(/(?<![:\d])(\d{1,2})[./](\d{1,2})(?!\d)(?![:.]\d)/);
+      if (dm) {
+        const before = work.slice(Math.max(0, dm.index - 8), dm.index).toLowerCase();
+        const after = work.slice(dm.index + dm[0].length, dm.index + dm[0].length + 8).toLowerCase();
+        const dd = Number(dm[1]), mm = Number(dm[2]);
+        const looksLikeTimeOrHrs = /(?:^|\s)(з|від|до|о|в|from|to|at)\s*$/.test(before) || /^\s*(год|час|h\b|hr|hour|tim|обід|lunch)/.test(after);
+        if (!looksLikeTimeOrHrs && validDate(state.year, mm, dd)) {
+          y = state.year; m = mm; d = dd; usedDateStr = dm[0];
+        }
+      }
+    }
+
+    if (d === null) {
+      const dOnly = work.match(/(?:\b(?:день|число|day|on(?:\s+the)?)\s+(\d{1,2})\b|\b(\d{1,2})(?:\s*(?:число|числа)|-?(?:го|е)|st|nd|rd|th)\b)/iu);
+      if (dOnly) {
+        const dd = Number(dOnly[1] || dOnly[2]);
+        if (validDate(state.year, state.month, dd)) { y = state.year; m = state.month; d = dd; usedDateStr = dOnly[0]; }
+      }
+    }
+
+    if (usedDateStr) {
+      work = work.replace(usedDateStr, " ");
+    }
+
+    // 3. Extract clock In/Out time range
+    let inT = "", outT = "";
+    const tRe = /(?:(?:з|від|from|från)\s+)?(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\s*(?:до|to|till|[-–—])\s*(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?(?![\d.,])/iu;
+    const tHit = work.match(tRe);
+    if (tHit) {
+      const c1 = toHHMM(tHit[1], tHit[2] || 0, tHit[3]);
+      const c2 = toHHMM(tHit[4], tHit[5] || 0, tHit[6]);
+      if (c1 && c2 && c1 !== c2) {
+        inT = c1; outT = c2;
+        work = work.replace(tHit[0], " ");
+      }
+    }
+
+    // 4. Lunch
+    let lunch = (state.settings.defaultLunch ?? 30);
+    let lunchFound = false;
+    if (/(без\s*обід\w*|без\s*перерв\w*|no\s*lunch|no\s*break|zero\s*lunch)/iu.test(work)) {
+      lunch = 0; lunchFound = true;
+      work = work.replace(/(без\s*обід\w*|без\s*перерв\w*|no\s*lunch|no\s*break|zero\s*lunch)/iu, " ");
+    } else if (/(обід\w*|перерв\w*|lunch|break|rast)\s*(?:пів\s*годин\w*|half\s*(?:an\s*)?hour)/iu.test(work)) {
+      lunch = 30; lunchFound = true;
+      work = work.replace(/(обід\w*|перерв\w*|lunch|break|rast)\s*(?:пів\s*годин\w*|half\s*(?:an\s*)?hour)/iu, " ");
+    } else if (/(обід\w*|перерв\w*|lunch|break|rast)\s*(?:годин\w*|1\s*hour|an\s*hour)/iu.test(work)) {
+      lunch = 60; lunchFound = true;
+      work = work.replace(/(обід\w*|перерв\w*|lunch|break|rast)\s*(?:годин\w*|1\s*hour|an\s*hour)/iu, " ");
+    } else {
+      const lHit = work.match(/(?:обід\w*|перерв\w*|lunch|break|rast)\s*[:=]?\s*(\d{1,3})\s*(?:хв\w*|min\w*)?|(?:(\d{1,3})\s*(?:хв\w*|min\w*)\s*(?:обід\w*|перерв\w*|lunch|break))/iu);
+      if (lHit) {
+        lunch = Number(lHit[1] || lHit[2]);
+        lunchFound = true;
+        work = work.replace(lHit[0], " ");
+      }
+    }
+
+    // 5. Overtime
+    let ot = "";
+    const otHit = work.match(/(?:понаднормов\w*|овертайм\w*|переробк\w*|overtime|övertid|\bot\b)\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:год\w*|h|hr\w*|hours?)?|(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:год\w*|h|hr\w*|hours?)?\s*(?:понаднормов\w*|овертайм\w*|overtime|övertid|\bot\b)/iu);
+    if (otHit) {
+      ot = Number((otHit[1] || otHit[2]).replace(",", "."));
+      work = work.replace(otHit[0], " ");
+    }
+
+    // 6. Distance (km / mil)
+    let km = "";
+    const kmHit = work.match(/(\d+(?:[.,]\d+)?)\s*(?:км|кілометр\w*|km|kilomet(?:er|re)s?|mil)\b/iu);
+    if (kmHit) {
+      km = Number(kmHit[1].replace(",", "."));
+      work = work.replace(kmHit[0], " ");
+    }
+
+    // 7. Traktamente
+    let trakt = 0;
+    if (/(без\s*тракт\w*|no\s*trakt\w*|no\s*allowance|тракт\w*\s*0\b|trakt\w*\s*0\b)/iu.test(work)) {
+      trakt = 0;
+      work = work.replace(/(без\s*тракт\w*|no\s*trakt\w*|no\s*allowance|тракт\w*\s*0\b|trakt\w*\s*0\b)/iu, " ");
+    } else if (/(пів\s*(?:дня\s*)?тракт\w*|half\s*(?:day\s*)?(?:trakt\w*|allowance|per\s*diem)|(?:тракт\w*|trakt\w*|allowance)\s*[:=]?\s*(?:0[.,]5|пів))/iu.test(work)) {
+      trakt = 0.5;
+      work = work.replace(/(пів\s*(?:дня\s*)?тракт\w*|half\s*(?:day\s*)?(?:trakt\w*|allowance|per\s*diem)|(?:тракт\w*|trakt\w*|allowance)\s*[:=]?\s*(?:0[.,]5|пів))/iu, " ");
+    } else if (/(повн\w*\s*тракт\w*|full\s*(?:trakt\w*|allowance)|(?:тракт\w*|trakt\w*|allowance|per\s*diem)(?:\s*[:=]?\s*1(?:[.,]0)?)?)/iu.test(work)) {
+      trakt = 1;
+      work = work.replace(/(повн\w*\s*тракт\w*|full\s*(?:trakt\w*|allowance)|(?:тракт\w*|trakt\w*|allowance|per\s*diem)(?:\s*[:=]?\s*1(?:[.,]0)?)?)/iu, " ");
+    }
+
+    // 8. Pay type
+    let payType = "hourly";
+    if (/(за\s*день|денн\w*\s*ставк\w*|фікс\w*\s*день|day\s*rate|fixed\s*day|per\s*day)/iu.test(work)) {
+      payType = "day";
+      work = work.replace(/(за\s*день|денн\w*\s*ставк\w*|фікс\w*\s*день|day\s*rate|fixed\s*day|per\s*day)/iu, " ");
+    }
+
+    // 9. Group
+    let group = "official";
+    if (/(прихов\w*|hidden|private)/iu.test(work)) {
+      group = "private_hidden";
+      work = work.replace(/(прихов\w*|окрем\w*\s*груп\w*|hidden|private|separate\s*group)/iu, " ");
+    } else if (/(ворд.*груп\w*|word\s*(?:→|->|to)?\s*(?:sep\.?\s*)?group|окрем\w*\s*груп\w*|separate\s*group|extra\s*group|\bgroup\b)/iu.test(work)) {
+      group = "word_group";
+      work = work.replace(/(ворд.*груп\w*|word\s*(?:→|->|to)?\s*(?:sep\.?\s*)?group|окрем\w*\s*груп\w*|separate\s*group|extra\s*group|\bgroup\b)/iu, " ");
+    } else if (/(офіцій\w*|official)/iu.test(work)) {
+      work = work.replace(/(офіцій\w*|official)/iu, " ");
+    }
+
+    // 10. Explicit Normala hours
+    let norm = "";
+    const hrHit = work.match(/(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:год\w*|час\w*|h\b|hr\w*|hours?\b|tim\w*)/iu);
+    if (hrHit) {
+      norm = applyRound(Number(hrHit[1].replace(",", ".")));
+      work = work.replace(hrHit[0], " ");
+    }
+
+    // 11. Explicit Note
+    let note = "";
+    const nHit = work.match(/(?:нотатк\w*|примітк\w*|note)\s*[:=-]?\s*([^,;]+)/iu);
+    if (nHit) {
+      note = nHit[1].trim();
+      work = work.replace(nHit[0], " ");
+    }
+
+    // 12. Project: explicit keyword OR match existing project chip
+    let project = inheritedProj || "";
+    const pHit = work.match(/(?:об['’]?єкт\w*|про[єе]кт\w*|site|project|projekt)\s*[:=-]?\s*([^,;]+)/iu);
+    if (pHit) {
+      project = pHit[1].trim();
+      work = work.replace(pHit[0], " ");
+    } else {
+      const workLow = work.toLowerCase();
+      for (const p of (state.settings.projects || [])) {
+        if (p && workLow.includes(p.toLowerCase())) {
+          project = p;
+          break;
+        }
+      }
+    }
+
+    const hasHoursData = (norm !== "" && norm > 0) || (inT && outT) || (payType === "day") || (ot !== "" && ot > 0);
+    if (!hasHoursData) return null;
+
+    if (d === null) {
+      y = now.getFullYear(); m = now.getMonth() + 1; d = now.getDate();
+      autoDate = true;
+    }
+
+    // Compute final norm preview if not explicit
+    let finalNorm = norm;
+    if (finalNorm === "" && payType === "day") {
+      finalNorm = state.settings.defaultDayHours || 8;
+    }
+
+    return {
+      y, m, d, autoDate, raw: line,
+      rec: {
+        payType, in: inT, out: outT, lunch: (inT && outT) || lunchFound ? lunch : "",
+        norm: finalNorm !== "" ? finalNorm : "",
+        ot: ot !== "" ? ot : "",
+        km: km !== "" ? km : "",
+        project, trakt, group, note
+      }
+    };
+  }
+
+  function parseVoiceText(text) {
+    const out = [], errs = [];
+    const rawLines = String(text || "").split(/[\n;]+/).map(x => x.trim()).filter(Boolean);
+    let currentProj = "";
+    for (const rl of rawLines) {
+      // Detect leading "ProjectName: 01.01-8 02.01-4 ..."
+      let line = rl;
+      const hdr = line.match(/^([^\d:]{2,30}):\s*(\d{1,2}[./]\d{1,2}\s*[-–=:]\s*\d.*)$/);
+      if (hdr) {
+        currentProj = hdr[1].trim();
+        line = hdr[2].trim();
+      }
+      // Split multi shorthand entries like "01.12-8 02.12-4 03.12-8.5"
+      const multiRe = /\b\d{1,2}[./]\d{1,2}(?:[./]\d{4})?\s*[-–=:]\s*\d{1,2}(?:[.,]\d{1,2})?(?!\s*:\d)(?:\s+(?:trakt|тракт)\w*\s*(?:0[.,]5|1|0)?)?/giu;
+      const hits = line.match(multiRe);
+      if (hits && hits.length >= 2) {
+        for (const h of hits) {
+          const parsed = parseSingleVoiceEntry(h, currentProj);
+          if (parsed) out.push(parsed);
+        }
+        continue;
+      }
+      // Otherwise try single line (or comma-separated if multiple full dates)
+      const parsed = parseSingleVoiceEntry(line, currentProj);
+      if (parsed) out.push(parsed);
+      else errs.push(rl);
+    }
+    return { items: out, errors: errs };
+  }
+
+  function runVmParse() {
+    const txt = document.getElementById("vmInput").value;
+    const { items, errors } = parseVoiceText(txt);
+    vmParsed = items.map(it => {
+      const mObj = state.months[mKey(it.y, it.m)];
+      const exists = !!(mObj && mObj.days && mObj.days[String(it.d)]);
+      return { ...it, exists, checked: true };
+    });
+    vmErrors = errors;
+    renderVmPreview();
+  }
+
+  function updateVmSaveBtn() {
+    const n = vmParsed.filter(x => x.checked).length;
+    const btn = document.getElementById("vmSaveBtn");
+    btn.disabled = n === 0;
+    btn.textContent = n === 0 ? t("vmSaveNone") : `${t("vmSaveCount")} (${n})`;
+  }
+
+  function renderVmPreview() {
+    const box = document.getElementById("vmPreview");
+    if (!box) return;
+    if (vmParsed.length === 0 && vmErrors.length === 0) {
+      box.innerHTML = `<div class="hint" style="text-align:center;padding:8px 0;">${t("vmNoParsed")}</div>`;
+      updateVmSaveBtn();
+      return;
+    }
+    let htmlStr = vmErrors.map(e => `<div class="vp-err">${t("vmUnparsed")} <b>${esc(e)}</b></div>`).join("");
+    htmlStr += vmParsed.map((it, idx) => {
+      const dh = getDayHours(it.rec);
+      const dow = getDayShort(new Date(it.y, it.m - 1, it.d).getDay());
+      const timePart = (it.rec.in && it.rec.out) ? `${it.rec.in}–${it.rec.out} (${t("dmLunchLbl").split(" ")[0]} ${it.rec.lunch === "" ? 0 : it.rec.lunch})` : (it.rec.payType === "day" ? t("fixedDay") : `${fmtNum(dh.norm)} ${t("unitH")}`);
+      const badges = [];
+      if (it.exists) badges.push(`<span class="vp-badge warn">⚠ ${t("vmOverwrite")}</span>`);
+      if (it.autoDate) badges.push(`<span class="vp-badge auto">${t("vmAutoDate")}</span>`);
+      if (it.rec.ot > 0) badges.push(`<span class="vp-badge">+${fmtNum(it.rec.ot)} OT</span>`);
+      if (it.rec.km > 0) badges.push(`<span class="vp-badge">${fmtNum(it.rec.km)} km</span>`);
+      if (it.rec.trakt > 0) badges.push(`<span class="vp-badge trakt">${t("traktShort")} ${fmtNum(it.rec.trakt)}</span>`);
+      if (it.rec.project) badges.push(`<span class="vp-badge">${esc(it.rec.project)}</span>`);
+      if (it.rec.group === "word_group") badges.push(`<span class="vp-badge grp">${t("grpWordTag")}</span>`);
+      if (it.rec.group === "private_hidden") badges.push(`<span class="vp-badge grp">${t("grpPrivTag")}</span>`);
+      return `<label class="vp-item ${it.checked ? "checked" : ""} ${it.exists ? "exists" : ""}">
+        <input type="checkbox" data-i="${idx}" ${it.checked ? "checked" : ""}>
+        <div class="vp-body">
+          <div class="vp-top">
+            <strong>${it.d} ${getMonthShort(it.m)} ${it.y}, ${dow}</strong>
+            <strong>${fmtNum(dh.total)} ${t("unitH")}</strong>
+          </div>
+          <div class="vp-meta">${timePart}</div>
+          ${badges.length ? `<div class="vp-badges">${badges.join("")}</div>` : ""}
+        </div>
+      </label>`;
+    }).join("");
+    box.innerHTML = htmlStr;
+    box.querySelectorAll("input[type=checkbox]").forEach(cb => {
+      cb.onchange = () => {
+        const i = Number(cb.dataset.i);
+        vmParsed[i].checked = cb.checked;
+        cb.closest(".vp-item").classList.toggle("checked", cb.checked);
+        updateVmSaveBtn();
+      };
+    });
+    updateVmSaveBtn();
+  }
+
+  function openVoiceModal() {
+    vmLang = getLang();
+    setSeg("vmLangSeg", vmLang);
+    renderVmChips();
+    updateVmStatusDefault();
+    runVmParse();
+    document.getElementById("voiceModalBg").classList.add("open");
+  }
+  function closeVoiceModal() {
+    if (vmListening) stopVmListening(true);
+    document.getElementById("voiceModalBg").classList.remove("open");
+  }
+
+  document.getElementById("btnVoiceOpen").onclick = openVoiceModal;
+  document.getElementById("vmClose").onclick = closeVoiceModal;
+  document.getElementById("voiceModalBg").onclick = (e) => { if (e.target.id === "voiceModalBg") closeVoiceModal(); };
+  document.querySelectorAll("#vmLangSeg button").forEach(b => {
+    b.onclick = () => {
+      vmLang = b.dataset.val;
+      setSeg("vmLangSeg", vmLang);
+      if (vmListening) stopVmListening(true);
+    };
+  });
+  document.getElementById("vmMicBtn").onclick = startVmListening;
+  document.getElementById("vmPasteBtn").onclick = async () => {
+    try {
+      const txt = await navigator.clipboard.readText();
+      if (txt) {
+        const ta = document.getElementById("vmInput");
+        ta.value = ta.value.trim() ? (ta.value.trim() + "\n" + txt.trim()) : txt.trim();
+        setVmStatus(t("vmPasteOk"), "ok");
+        runVmParse();
+      }
+    } catch (e) {
+      setVmStatus(t("vmPasteDenied"), "warn");
+      document.getElementById("vmInput").focus();
+    }
+  };
+  document.getElementById("vmClearBtn").onclick = () => {
+    if (vmListening) stopVmListening(true);
+    document.getElementById("vmInput").value = "";
+    runVmParse();
+    updateVmStatusDefault();
+  };
+  document.getElementById("vmParseBtn").onclick = runVmParse;
+  document.getElementById("vmInput").addEventListener("input", () => {
+    clearTimeout(runVmParse._t);
+    runVmParse._t = setTimeout(runVmParse, 180);
+  });
+  document.getElementById("vmSaveBtn").onclick = () => {
+    const sel = vmParsed.filter(x => x.checked);
+    if (!sel.length) return;
+    let lastY = state.year, lastM = state.month;
+    for (const it of sel) {
+      const o = getMObj(it.y, it.m);
+      o.days[String(it.d)] = { ...it.rec };
+      lastY = it.y; lastM = it.m;
+    }
+    state.year = lastY; state.month = lastM;
+    saveState();
+    renderAll();
+    toast(`${t("vmSavedToast")} ${sel.length}`);
+    document.getElementById("vmInput").value = "";
+    closeVoiceModal();
+  };
 
   // Boot
   renderAll();
