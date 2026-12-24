@@ -1,0 +1,31 @@
+{
+  "name": "Мій Облік — Tidrapport та Зарплата",
+  "short_name": "Мій Облік",
+  "description": "Локальний облік робочих годин, витрат, зарплати та звітів Word (офлайн)",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F1F5F9",
+  "theme_color": "#0F766E",
+  "lang": "uk",
+  "icons": [
+    {
+      "src": "./icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
